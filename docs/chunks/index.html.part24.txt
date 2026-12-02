@@ -1,4 +1,4 @@
-[index.html lines 7694-7821; generated piece, edit index.html itself]
+[index.html lines 7731-7858; generated piece, edit index.html itself]
 
     // ---- 6. One-page summary ----
     const ACCS = [['rrsp', 'RRSP / RRIF', 'rrspDraw'], ['rlif', 'Unlocked RRSP / RRIF', 'rlifUnlockedDraw'], ['lira', 'Locked-in (federal pension + LIRA)', 'liraDraw'], ['nonReg', 'Non-registered savings', 'nonRegDraw'], ['ftq', 'FTQ fund', 'ftqDraw'], ['tfsa', 'TFSA', 'tfsaDraw']];

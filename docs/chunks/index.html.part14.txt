@@ -1,4 +1,61 @@
-[index.html lines 4781-5088; generated piece, edit index.html itself]
+[index.html lines 4761-5107; generated piece, edit index.html itself]
+                const guardOn = (p.tfsaClawbackGuard || 'on') === 'on' && oasIncGross > 0;
+                const headroom = () => guardOn ? Math.max(0, personCount * taxRules.oasClawbackThreshold - standardTaxable) : undefined;
+                tuPurpose = 'refill';
+                if (p.tfsaMaxMode === 'nonreg' || p.tfsaMaxMode === 'both') topUpFromNonReg(Math.max(0, room - surplusNow()), headroom());
+                if (p.tfsaMaxMode === 'registered' || p.tfsaMaxMode === 'both') topUpFromRegistered(Math.max(0, room - surplusNow()), headroom());
+            }
+            withholdingTax = whtNow();
+            whtP = whtParts();
+            totalWithholdingTax += withholdingTax;
+            totalTaxesPaid += taxPaid;
+            totalTaxesPaidToday += taxPaid / idxY;
+            lastStandardTaxable = standardTaxable; lastOasGross = oasIncGross;
+            totalClawback += yearClawback;
+
+            let actualNetTakeHome = netCashFromTaxableSources + tfsaDraw;
+            let reinvested = 0;
+            if (actualNetTakeHome > combinedTargetThisYear + 0.01) {
+                reinvested = actualNetTakeHome - combinedTargetThisYear;
+                actualNetTakeHome = combinedTargetThisYear;
+            }
+
+            totalPortfolioRemaining = simRrsp + simRlifUnlocked + simLira + simNonReg + simFtq + simTfsa;
+            // First year spending can't be fully funded (more than 5% short) = the plan has run out.
+            // (Checked on the shortfall itself, not on the start-of-year balance, so a plan that
+            // runs dry in its final year or mid-year is caught in that year.)
+            if (actualNetTakeHome < combinedTargetThisYear * 0.98 && depletionAge === null) {
+                depletionAge = currentAgeSim;
+            }
+
+            simRrsp = growWithPeriodicWithdrawals(simRrsp, rrspDraw, yearRate, periodsPerYear);
+            simRlifUnlocked = growWithPeriodicWithdrawals(simRlifUnlocked, rlifUnlockedDraw, yearRate, periodsPerYear);
+            // Take the year's LIF draw from the unrestricted money first and only as much
+            // from the federal DC pool as it has to give (its own minimum at least), never more
+            // than its maximum.
+            const otherDraw = Math.min(capOther, Math.max(0, liraDraw - forcedFedDc));
+            const fedDcDraw = Math.min(fedDcBal, Math.max(0, liraDraw - otherDraw));
+            simFedDc = growWithPeriodicWithdrawals(fedDcBal, fedDcDraw, yearRate, periodsPerYear);
+            simLira = growWithPeriodicWithdrawals(simLira, liraDraw, yearRate, periodsPerYear);
+            simFedDc = Math.min(simFedDc, simLira);
+            const reinvestToTfsa = tfsaSkipThisYear ? 0 : Math.min(reinvested, tfsaRoom);
+            const reinvestToNonReg = reinvested - reinvestToTfsa;
+            tfsaRoom -= reinvestToTfsa;
+            lastTfsaDraw = tfsaDraw;
+            simNonReg = nonRegBalanceAtStartOfYear > 0
+                ? growWithPeriodicWithdrawals(nonRegBalanceAtStartOfYear, nonRegDraw - reinvestToNonReg, yearRate, periodsPerYear)
+                : reinvestToNonReg;
+            // Cost base: shrinks in proportion to what was sold, grows by taxed income that was
+            // reinvested and by any money added; it can never exceed market value.
+            if (nonRegBalanceAtStartOfYear > 0) {
+                const acbSold = nonRegACB * Math.min(1, nonRegDraw / nonRegBalanceAtStartOfYear);
+                nonRegACB = Math.max(0, nonRegACB - acbSold) + nonRegYieldIncome + reinvestToNonReg;
+            } else {
+                nonRegACB = reinvestToNonReg;
+            }
+            nonRegACB = Math.min(nonRegACB, simNonReg);
+            simFtq = growWithPeriodicWithdrawals(simFtq, ftqDraw, yearRate, periodsPerYear);
+            simTfsa = growWithPeriodicWithdrawals(tfsaBalanceAtStartOfYear, tfsaDraw - reinvestToTfsa, yearRate, periodsPerYear);
 
             // What each account's withdrawal was FOR. Attribution only: it re-labels the
             // amounts above and never feeds back into any of them.
@@ -289,21 +346,3 @@
             </div>
         `;
         document.getElementById('scheduleOutput').innerHTML = purposeToolbarHtml() + legendHtml + schedHtml;
-
-        const yearsToRet = Math.max(0, p.targetAge - p.currentAge);
-        const retDuration = Math.max(0, p.lifeExpectancy - p.targetAge);
-
-        let summaryHtml = `
-            <p><strong>Plan type:</strong> ${p.hhRole ? 'Household member (own plan, share of household spending)' : (p.calcMode === 'couple' ? 'Joint Household (You &amp; Your Spouse)' : 'One person')}</p>
-            ${(p.inflationMode || 'none') === 'none'
-                ? `<p><strong>All figures in today's constant dollars (no inflation):</strong> this projection assumes the return rates you entered are already inflation-adjusted (real), so spending, pensions, and tax brackets are held flat throughout. If you entered nominal (headline) returns instead, this plan is more optimistic than reality.</p>`
-                : `<p><strong>Inflation is ON:</strong> your spending, QPP/OAS and tax parameters rise each year, and the table is shown in ${p.showRealDollars ? "today's dollars" : 'future dollars (the amounts you will actually see)'}.</p>`}
-            <p><strong>Tax rules used:</strong> Combined Federal &amp; Quebec progressive brackets with proper non-refundable credits (BPA, age amount, pension income amount) and the 16.5% Quebec federal abatement — rates dated ${taxRules.verifiedDate}. Edit anytime via "⚙️ Tax &amp; Benefit Rules".</p>
-            <p><strong>Selected Start Ages:</strong> Your QPP Age <span class="highlight">${chosenQppAge}</span> | Your OAS Age <span class="highlight">${chosenOasAge}</span>${p.calcMode === 'couple' ? ` | Spouse QPP Age <span class="highlight">${p.spouseQppStartAge}</span> | Spouse OAS Age <span class="highlight">${p.spouseOasStartAge}</span>` : ''}</p>
-            <p><strong>Retirement Horizon:</strong> ${p.alreadyRetired ? `<strong>Already retired</strong> — projecting from age ${p.targetAge}` : `In <strong>${yearsToRet} years</strong> at age ${p.targetAge}`} (Duration: ${retDuration} yrs to age ${p.lifeExpectancy}).</p>
-            <p><strong>Target Annual Net Take-Home Spend:</strong> <span class="highlight">$${getAnnualNetNeed(p).toLocaleString()} / year</span> ($${p.spendAmount.toLocaleString()}/${freqShort(p.spendFrequency)}, paid out ${p.spendFrequency})</p>
-            <p><strong>Total Estimated Lifetime Tax (estimate):</strong> $${Math.round(finalRun.totalTaxesPaid).toLocaleString()}${inflationOnForSummary ? ' (≈ $' + Math.round(finalRun.totalTaxesPaidToday).toLocaleString() + ' in today\'s dollars)' : ''} | <strong>Total Estimated OAS Clawback:</strong> $${Math.round(finalRun.totalClawback).toLocaleString()}</p>
-            <p>🏡 <strong>Estate at age ${finalRun.taxAtDeath.age}:</strong> portfolio $${Math.round(finalRun.taxAtDeath.portfolioAtEnd).toLocaleString()} → estimated tax at death $${Math.round(finalRun.taxAtDeath.taxAtDeath).toLocaleString()} (${(finalRun.taxAtDeath.effectiveRate * 100).toFixed(0)}% of the $${Math.round(finalRun.taxAtDeath.deemedIncome).toLocaleString()} taxable at death — registered accounts plus non-registered gains; the TFSA passes tax-free) → <strong>about $${Math.round(finalRun.taxAtDeath.afterTaxEstate).toLocaleString()} left for family</strong>${inflationOnForSummary ? ' (≈ $' + Math.round(finalRun.taxAtDeath.afterTaxEstateToday).toLocaleString() + ' in today\'s dollars)' : ''}.</p>
-            ${inflationSummaryHtml}
-            <p><strong>🔶 Total Withholding Tax (estimate):</strong> $${Math.round(finalRun.totalWithholdingTax).toLocaleString()} — deducted immediately at each lump-sum withdrawal above that account's minimum; already counted toward the lifetime tax figure above, not on top of it.</p>
-        `;

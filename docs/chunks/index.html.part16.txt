@@ -1,4 +1,11 @@
-[index.html lines 5331-5684; generated piece, edit index.html itself]
+[index.html lines 5361-5721; generated piece, edit index.html itself]
+            },
+            scheduleRows: '__ROWS__'
+        };
+        let text = JSON.stringify(out, null, 1);
+        text = text.replace('"__ROWS__"', '[\n' + rows.map(r => ' ' + JSON.stringify(r)).join(',\n') + '\n ]');
+        return text;
+    }
 
     function copyAuditExport() {
         const statusEl = document.getElementById('auditExportStatus');

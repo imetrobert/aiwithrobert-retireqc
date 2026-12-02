@@ -1,4 +1,51 @@
-[index.html lines 4427-4780; generated piece, edit index.html itself]
+[index.html lines 4417-4760; generated piece, edit index.html itself]
+
+            // LUMP-SUM LIFE EVENTS (wedding, health crisis, etc.): funded in
+            // the most tax-efficient order — TFSA first (tax-free, no income
+            // or clawback impact), then Non-Registered (only the gain portion
+            // is taxable), and only then registered accounts as a last
+            // resort, folded into this year's regular withdrawal waterfall
+            // below so RRIF minimums and LIF caps still apply correctly.
+            // Snapshot balances BEFORE the event's pre-draw touches them —
+            // needed so the year-end growth calculation (below) compounds
+            // against the true start-of-year balance and total annual draw,
+            // rather than double-subtracting the event's portion.
+            let tfsaBalanceAtStartOfYear = simTfsa;
+            let nonRegBalanceAtStartOfYear = simNonReg;
+            const nonRegGainFrac = cgTracked
+                ? (nonRegBalanceAtStartOfYear > 0 ? Math.min(1, Math.max(0, 1 - nonRegACB / nonRegBalanceAtStartOfYear)) : 0)
+                : (p.nonRegCapitalGainsPct / 100);
+            cgRatio = nonRegGainFrac * 0.50;
+
+            let oneTimeEventsThisYear = evMine(p, p.events).filter(e => e.age === currentAgeSim && e.amount > 0);
+            let recurringEventsThisYear = evMine(p, p.recurringEvents).filter(re => re.amount > 0 && re.startAge > 0 && currentAgeSim >= re.startAge && currentAgeSim <= re.endAge);
+            let eventsThisYear = oneTimeEventsThisYear.concat(recurringEventsThisYear);
+            let eventTotalThisYear = eventsThisYear.reduce((sum, e) => sum + e.amount * idxY, 0);
+            let eventNamesThisYear = eventsThisYear.map(e => e.name || 'Unnamed event');
+            let eventDetailsThisYear = eventsThisYear.map(e => ({ name: e.name || 'Unnamed event', today: e.amount, future: e.amount * idxY, rec: recurringEventsThisYear.indexOf(e) >= 0, share: (e._share === undefined ? null : e._share), full: (e._full === undefined ? null : e._full * idxY) }));
+            let eventTfsaDraw = 0, eventNonRegDraw = 0, eventRegisteredNeed = 0;
+            if (eventTotalThisYear > 0) {
+                let remaining = eventTotalThisYear;
+                eventTfsaDraw = Math.min(simTfsa, remaining);
+                simTfsa -= eventTfsaDraw;
+                remaining -= eventTfsaDraw;
+                eventNonRegDraw = Math.min(simNonReg, remaining);
+                simNonReg -= eventNonRegDraw;
+                remaining -= eventNonRegDraw;
+                eventRegisteredNeed = remaining;
+                if (eventNamesThisYear.length) eventLog.push({ age: currentAgeSim, names: eventNamesThisYear, amount: eventTotalThisYear, viaTfsa: eventTfsaDraw, viaNonReg: eventNonRegDraw, viaRegistered: eventRegisteredNeed });
+            }
+
+            let taxableNeeded = Math.max(0, annualNetNeedY - totalPublicPens) + eventRegisteredNeed;
+
+            // LIRA/LIF access is jurisdiction-driven. A LIF can only be opened
+            // from the earliest age below (55 for both Quebec and federal
+            // plans), so before that age NO LIRA money is drawn — the
+            // shortfall flows on to non-registered / FTQ / TFSA instead.
+            // Quebec LIFs also have no legislated maximum from 55 (since
+            // Jan 1, 2025), so any "LIF max %" entered is ignored for
+            // Quebec; federal LIFs keep the OSFI cap entered by the user.
+            const LIF_OPEN_AGE = { quebec: 55, federal: 55 };
             const lifJurisdiction = (p.liraJurisdiction === 'quebec') ? 'quebec' : 'federal';
             const lifOpen = currentAgeSim >= LIF_OPEN_AGE[lifJurisdiction];
             let forcedRrsp = simRrsp * rrifMinFactor(currentAgeSim, taxRules);
@@ -296,60 +343,3 @@
                 // Guard: while OAS is being received, never let the TFSA refill lift taxable income
                 // past the (indexed) OAS recovery threshold. Unused room simply carries to next year,
                 // so a big refill is spread over several years.
-                const guardOn = (p.tfsaClawbackGuard || 'on') === 'on' && oasIncGross > 0;
-                const headroom = () => guardOn ? Math.max(0, personCount * taxRules.oasClawbackThreshold - standardTaxable) : undefined;
-                tuPurpose = 'refill';
-                if (p.tfsaMaxMode === 'nonreg' || p.tfsaMaxMode === 'both') topUpFromNonReg(Math.max(0, room - surplusNow()), headroom());
-                if (p.tfsaMaxMode === 'registered' || p.tfsaMaxMode === 'both') topUpFromRegistered(Math.max(0, room - surplusNow()), headroom());
-            }
-            withholdingTax = whtNow();
-            whtP = whtParts();
-            totalWithholdingTax += withholdingTax;
-            totalTaxesPaid += taxPaid;
-            totalTaxesPaidToday += taxPaid / idxY;
-            lastStandardTaxable = standardTaxable; lastOasGross = oasIncGross;
-            totalClawback += yearClawback;
-
-            let actualNetTakeHome = netCashFromTaxableSources + tfsaDraw;
-            let reinvested = 0;
-            if (actualNetTakeHome > combinedTargetThisYear + 0.01) {
-                reinvested = actualNetTakeHome - combinedTargetThisYear;
-                actualNetTakeHome = combinedTargetThisYear;
-            }
-
-            totalPortfolioRemaining = simRrsp + simRlifUnlocked + simLira + simNonReg + simFtq + simTfsa;
-            // First year spending can't be fully funded (more than 5% short) = the plan has run out.
-            // (Checked on the shortfall itself, not on the start-of-year balance, so a plan that
-            // runs dry in its final year or mid-year is caught in that year.)
-            if (actualNetTakeHome < combinedTargetThisYear * 0.98 && depletionAge === null) {
-                depletionAge = currentAgeSim;
-            }
-
-            simRrsp = growWithPeriodicWithdrawals(simRrsp, rrspDraw, yearRate, periodsPerYear);
-            simRlifUnlocked = growWithPeriodicWithdrawals(simRlifUnlocked, rlifUnlockedDraw, yearRate, periodsPerYear);
-            // Take the year's LIF draw from the unrestricted money first and only as much
-            // from the federal DC pool as it has to give (its own minimum at least), never more
-            // than its maximum.
-            const otherDraw = Math.min(capOther, Math.max(0, liraDraw - forcedFedDc));
-            const fedDcDraw = Math.min(fedDcBal, Math.max(0, liraDraw - otherDraw));
-            simFedDc = growWithPeriodicWithdrawals(fedDcBal, fedDcDraw, yearRate, periodsPerYear);
-            simLira = growWithPeriodicWithdrawals(simLira, liraDraw, yearRate, periodsPerYear);
-            simFedDc = Math.min(simFedDc, simLira);
-            const reinvestToTfsa = tfsaSkipThisYear ? 0 : Math.min(reinvested, tfsaRoom);
-            const reinvestToNonReg = reinvested - reinvestToTfsa;
-            tfsaRoom -= reinvestToTfsa;
-            lastTfsaDraw = tfsaDraw;
-            simNonReg = nonRegBalanceAtStartOfYear > 0
-                ? growWithPeriodicWithdrawals(nonRegBalanceAtStartOfYear, nonRegDraw - reinvestToNonReg, yearRate, periodsPerYear)
-                : reinvestToNonReg;
-            // Cost base: shrinks in proportion to what was sold, grows by taxed income that was
-            // reinvested and by any money added; it can never exceed market value.
-            if (nonRegBalanceAtStartOfYear > 0) {
-                const acbSold = nonRegACB * Math.min(1, nonRegDraw / nonRegBalanceAtStartOfYear);
-                nonRegACB = Math.max(0, nonRegACB - acbSold) + nonRegYieldIncome + reinvestToNonReg;
-            } else {
-                nonRegACB = reinvestToNonReg;
-            }
-            nonRegACB = Math.min(nonRegACB, simNonReg);
-            simFtq = growWithPeriodicWithdrawals(simFtq, ftqDraw, yearRate, periodsPerYear);
-            simTfsa = growWithPeriodicWithdrawals(tfsaBalanceAtStartOfYear, tfsaDraw - reinvestToTfsa, yearRate, periodsPerYear);

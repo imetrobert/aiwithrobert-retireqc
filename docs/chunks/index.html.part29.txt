@@ -1,4 +1,4 @@
-[index.html lines 8293-8518; generated piece, edit index.html itself]
+[index.html lines 8330-8555; generated piece, edit index.html itself]
     P.push(["^Home sale at age (\\d+):$", "Vente de la maison à $1 ans :"]);
     P.push(["^Age (\\d+) · (\\$[\\d,]+) to invest$", "$1 ans · $2 à investir"]);
     P.push(["^Your plan works in (\\d+)% of markets$", "Votre plan fonctionne dans $1 % des marchés"]);

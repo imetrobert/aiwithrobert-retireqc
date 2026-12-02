@@ -1,4 +1,4 @@
-[index.html lines 7988-8170; generated piece, edit index.html itself]
+[index.html lines 8025-8207; generated piece, edit index.html itself]
         ["Multiplied by 52 automatically for annual net spending targets\\. Withdrawing weekly instead of monthly also slightly changes how much growth your accounts earn during the year — see the note on Step 3\\.", "Multiplié automatiquement par 52 pour obtenir les dépenses nettes annuelles. Retirer chaque semaine plutôt que chaque mois modifie aussi légèrement la croissance de vos comptes durant l’année — voyez la note à l’étape 3."],
         // ---- AI import messages ----
         ["Paste the AI's answer first\\.", "Collez d’abord la réponse de l’IA."],

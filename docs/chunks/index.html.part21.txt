@@ -1,4 +1,4 @@
-[index.html lines 6755-7044; generated piece, edit index.html itself]
+[index.html lines 6792-7081; generated piece, edit index.html itself]
     function expDefFreq() { const e = document.getElementById('expAllFreq'); return e ? e.value : 'monthly'; }
     function expSetAllFreq() { const f = expDefFreq(); expDraft.items.forEach(i => { i.freq = f; }); expRender(); }
     function expSetAll() {

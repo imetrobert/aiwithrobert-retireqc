@@ -1,4 +1,4 @@
-[index.html lines 7045-7339; generated piece, edit index.html itself]
+[index.html lines 7082-7376; generated piece, edit index.html itself]
             const txt = (n.textContent || '').trim();
             if (txt.length <= 90) return;
             let title = 'More info', prev = n.previousElementSibling;

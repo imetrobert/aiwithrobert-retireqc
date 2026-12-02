@@ -1,4 +1,4 @@
-[index.html lines 7340-7693; generated piece, edit index.html itself]
+[index.html lines 7377-7730; generated piece, edit index.html itself]
 
     function showAiCard() {
         showStep(1);
