@@ -1,4 +1,4 @@
-[index.html lines 5375-5713; generated piece, edit index.html itself]
+[index.html lines 5382-5720; generated piece, edit index.html itself]
                 'If returnModel is montecarlo, the table is ONE random trial (not reproducible); the per-year "rate" field shows the return that trial used.'
             ],
             results: {

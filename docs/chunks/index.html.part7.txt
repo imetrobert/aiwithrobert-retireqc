@@ -1,4 +1,4 @@
-[index.html lines 2081-2527; generated piece, edit index.html itself]
+[index.html lines 2081-2531; generated piece, edit index.html itself]
                         <label for="recur6StartAge">Starting At Your Age:</label>
                         <input type="number" id="recur6StartAge" min="18" max="110" placeholder="e.g. 65">
                     </div>
@@ -234,6 +234,10 @@
             gisSingleTopupCutoff: 10496,
             gisCoupleMaxMonthly: 685.56,
             gisCoupleTopupCutoff: 8800,
+            // QPP surviving spouse 65+ (Retraite Québec, 2026 maximum) and the cap on retirement + survivor together
+            // (the survivor pension stops when the retirement pension is at the maximum, $1,507.65 at 65 in 2026).
+            govSurvivorMaxMonthly: 881.48,
+            govCombinedMaxMonthly: 1507.65,
             // RRIF/LIF minimum withdrawal factors (CRA, % of Jan 1 balance).
             // Under 71 the legislated formula 1 / (90 - age) is used instead.
             rrifMinRates: {

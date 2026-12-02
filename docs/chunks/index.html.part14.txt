@@ -1,4 +1,14 @@
-[index.html lines 4769-5100; generated piece, edit index.html itself]
+[index.html lines 4766-5107; generated piece, edit index.html itself]
+                const evalG = (g) => {
+                    const std = standardTaxable + g;
+                    const tc = taxAndClawback(std);
+                    return { std, tc, net: ((totalCashReceived + g) - tc.tax.totalTax) - tc.clawback };
+                };
+                let g;
+                if (evalG(avail).net - baseNet < gapNet) g = avail;
+                else {
+                    let lo = 0, hi = avail;
+                    for (let iter = 0; iter < 50; iter++) {
                         const mid = (lo + hi) / 2;
                         if (evalG(mid).net - baseNet < gapNet) lo = mid; else hi = mid;
                     }

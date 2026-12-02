@@ -1,4 +1,36 @@
-[index.html lines 6832-7078; generated piece, edit index.html itself]
+[index.html lines 6833-7077; generated piece, edit index.html itself]
+            const net = (a ? a.actualNetTakeHome || 0 : 0) + (b ? b.actualNetTakeHome || 0 : 0);
+            const tax = (a ? (a.taxPaid || 0) + (a.clawback || 0) : 0) + (b ? (b.taxPaid || 0) + (b.clawback || 0) : 0);
+            taxTot += tax;
+            rows += '<tr' + (net < need * 0.98 ? ' class="hh-short"' : '') + '><td>' + (y0 + i) + '</td><td>' + (a ? a.age : '–') + ' / ' + (b ? b.age : '–') + '</td><td>' + fmt(need) + '</td><td>' + fmt(net) + '</td><td>' + fmt(tax) + '</td>' + hhSplitCell(a, b, nm, ns)
+                + cell(a) + cell(b) + '<td>' + fmt((a ? hhBal(a) : 0) + (b ? hhBal(b) : 0)) + '</td></tr>';
+        }
+        const stat = (plan, label, k) => {
+            const p = plan.p, row = plan.run.scheduleRows.find(r => r.age <= p.lifeExpectancy && r.actualNetTakeHome < ((r.targetSpend != null ? r.targetSpend : getAnnualNetNeed(p)) + (r.eventTotalThisYear || 0)) * 0.98);
+            return row ? '<div class="hh-status">⚠ ' + label + ': cannot fully fund spending from age ' + row.age + '</div>' : '<div class="hh-status">✓ ' + label + ': fully funded to age ' + p.lifeExpectancy + '</div>';
+        };
+        const lastA = rA[rA.length - 1] || {}, lastB = rB[rB.length - 1] || {};
+        const endTot = (A.p.hhRollover ? 0 : A.run.finalPortfolio) / (real ? (lastA.inflationIndex || 1) : 1) + (B.p.hhRollover ? 0 : B.run.finalPortfolio) / (real ? (lastB.inflationIndex || 1) : 1);
+        const byExp = HH.expShare != null;
+        document.getElementById('hhPanel').innerHTML =
+            '<h3 class="section-title">Household plan</h3>'
+            + '<div class="hh-cards"><div class="hh-card"><small>Household spending target</small><b>' + fmt(annual) + '</b><span>a year, in today\'s dollars</span></div>'
+            + '<div class="hh-card"><small>' + nm + '</small><b>' + Math.round(pct) + '%</b><span>of the spending</span></div>'
+            + '<div class="hh-card"><small>' + ns + '</small><b>' + (100 - Math.round(pct)) + '%</b><span>of the spending</span></div></div>'
+            + '<div class="hh-split"><label for="hhSplitIn">Your share of the spending (%)</label><input type="number" id="hhSplitIn" min="1" max="99" placeholder="Automatic" value="' + (HH.split || '') + '"' + (byExp ? ' disabled' : '') + '>'
+            + '<button type="button" class="secondary" onclick="hhSetSplit()"' + (byExp ? ' disabled' : '') + '>Update split</button>'
+            + '<span class="note-text">' + (byExp ? 'The split comes from who pays each expense in your expense list.' : 'Automatic: in proportion to each person\'s expected retirement income (government benefits, pensions and 4% of savings). If one of you runs short while the other has money left over, change the split.') + '</span></div>'
+            + stat(A, nm, 'me') + stat(B, ns, 'sp')
+            + '<div class="hh-status">' + nm + ': QPP at age ' + A.q + ', OAS at age ' + A.o + '</div><div class="hh-status">' + ns + ': QPP at age ' + B.q + ', OAS at age ' + B.o + '</div>'
+            + hhPisBlock(fmt) + hhRollBlock(fmt)
+            + '<div class="hh-cards"><div class="hh-card"><small>Tax and OAS clawback over the plan</small><b>' + fmt(taxTot) + '</b><span>both of you</span></div>'
+            + '<div class="hh-card"><small>Savings left at the end</small><b>' + fmt(endTot) + '</b><span>both of you</span></div></div>'
+            + '<h3 class="section-title">Year by year, household view</h3>'
+            + '<div class="hh-tablewrap"><table class="hh-table"><thead><tr><th>Year</th><th>Ages</th><th>Spending need</th><th>Take-home</th><th>Tax</th><th>Pension split</th><th><span>' + nm + '</span><br><small>takes out</small></th><th><span>' + ns + '</span><br><small>takes out</small></th><th>Savings left</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+            + '<span class="note-text">Each of you has your own plan, run on your share of the household spending. Survivor pensions and benefits are not modeled. Each life event is split by the % entered on it (blank means the person who entered it pays all). Tap the You or Your spouse tab above for a full plan for one person.</span>';
+        if (window.QCRP_I18N && QCRP_I18N.refresh) QCRP_I18N.refresh();
+    }
+    // Recommend the split of household spending that gives the best combined result (same scoring the optimizer uses).
     function hhOptimizeSplit(total, freq) {
         const rules = getTaxRules(), flat = p => (p.returnModel === 'montecarlo' ? Object.assign({}, p, { returnModel: 'flat', returnPost: p.mcAvgReturn }) : p);
         const base = hhPlanProfiles({ total: total, freq: freq, pct: HH.shareAuto });
@@ -211,38 +243,4 @@
             + '<div class="exp-save"><button type="button" class="secondary" onclick="expCancel()">Cancel</button><button type="button" onclick="expCommit()">Save for this scenario</button></div></div>';
         document.body.appendChild(sh);
         return sh;
-    }
-    function openExpenses() {
-        if (!expDraft) { const s = expState(); expDraft = { freq: s.freq, items: s.items.map(i => ({ name: i.name, amount: i.amount, freq: i.freq, pct: (i.pct === null || i.pct === undefined) ? '' : i.pct })) }; }
-        while (expDraft.items.length < 3) expDraft.items.push({ name: '', amount: '', freq: 'monthly' });
-        const sh = buildExpSheet();
-        document.getElementById('expErr').hidden = true;
-        { const sb = document.getElementById('expShareBox'); if (sb) { sb.hidden = !(expShareMode() || hhIsCouple()); document.getElementById('expShareMsg').textContent = ''; const cp = hhIsCouple(); document.getElementById('expShareNote').hidden = cp; document.getElementById('expCoupleNote').hidden = !cp; document.getElementById('expAllPctLbl').textContent = cp ? 'My share of all expenses (%), the rest is my spouse\'s' : 'My share of all expenses (%)'; } }
-        { const hb = document.getElementById('expHhBox'); if (hb) { hb.hidden = !hhIsCouple(); document.getElementById('expRec').textContent = ''; } }
-        document.getElementById('expStopBtn').style.display = expState().on ? '' : 'none';
-        expRender();
-        sh.classList.add('open');
-        if (window.QCRP_I18N && QCRP_I18N.refresh) QCRP_I18N.refresh();
-    }
-    function closeExp() { const sh = document.getElementById('expSheet'); if (sh) sh.classList.remove('open'); }
-    function expCancel() { expDraft = null; closeExp(); }
-    function expToEvents() { closeExp(); showStep(7); }   // the draft is kept, so reopening the list shows it again
-    function expAddRow() { expDraft.items.push({ name: '', amount: '', freq: expDefFreq() }); expRender(); const r = document.querySelectorAll('#expList .en'); if (r.length) r[r.length - 1].focus(); }
-    function expRender() {
-        const list = document.getElementById('expList'); list.innerHTML = '';
-        expDraft.items.forEach((it, idx) => {
-            const row = document.createElement('div'); row.className = 'exp-row';
-            const n = document.createElement('input'); n.type = 'text'; n.className = 'en'; n.maxLength = 60; n.value = it.name; n.placeholder = 'Expense (e.g. Groceries)';
-            n.oninput = () => { it.name = n.value; };
-            const a = document.createElement('input'); a.type = 'number'; a.className = 'ea'; a.min = '0'; a.step = 'any'; a.inputMode = 'decimal'; a.value = it.amount; a.placeholder = 'Amount ($)';
-            a.oninput = () => { it.amount = a.value; expUpdateTotal(); };
-            const fq = document.createElement('select'); fq.className = 'ef'; fq.setAttribute('aria-label', 'How often this is billed');
-            [['monthly', 'Monthly'], ['weekly', 'Weekly'], ['yearly', 'Yearly']].forEach(o => { const op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; fq.appendChild(op); });
-            fq.value = expFreqOf(it, 'monthly'); fq.onchange = () => { it.freq = fq.value; expUpdateTotal(); };
-            const x = document.createElement('button'); x.type = 'button'; x.className = 'secondary'; x.textContent = '✕'; x.setAttribute('aria-label', 'Remove');
-            x.onclick = () => { expDraft.items.splice(idx, 1); expRender(); };
-            const aw = document.createElement('span'); aw.className = 'eaw'; aw.appendChild(a); row.appendChild(n); row.appendChild(aw); row.appendChild(fq); const pcEl = hhExpPctInput(it); if (pcEl) row.appendChild(pcEl); row.appendChild(x); list.appendChild(row);
-        });
-        expUpdateTotal();
-        if (window.QCRP_I18N && QCRP_I18N.refresh) QCRP_I18N.refresh();
     }

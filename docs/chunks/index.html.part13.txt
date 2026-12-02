@@ -1,4 +1,4 @@
-[index.html lines 4425-4768; generated piece, edit index.html itself]
+[index.html lines 4429-4765; generated piece, edit index.html itself]
 
             yearReturns.push({ age: currentAgeSim, r: yearRate });
             if (realBasis) yearRate = (1 + yearRate) * (1 + infY) - 1;
@@ -9,6 +9,9 @@
                 qppInc += pensionAmt(p.spouseQppMonthlyAmt, p.spouseQppStartAge, spouseAgeSim) * idxY;
                 oasIncGross += oasAmt(p.spouseOasMonthlyAmt, p.spouseOasStartAge, spouseAgeSim) * idxY;
             }
+
+            // Household mode: from the first death, the survivor also gets the QPP survivor pension (hhRollover sets govSurv, in today's dollars).
+            if (p.hhSurv && p.hhSurv.govSurv && yr >= p.hhSurv.yr) qppInc += p.hhSurv.govSurv * idxY;
 
             // Other income the user expects (work, rental, business): taxed as ordinary income, not pension income.
             let otherIncY = 0;
@@ -333,13 +336,3 @@
                 if (maxExtraTaxable !== undefined && isFinite(maxExtraTaxable)) avail = Math.min(avail, maxExtraTaxable);
                 if (avail <= 0) return;
                 const baseNet = netCashFromTaxableSources;
-                const evalG = (g) => {
-                    const std = standardTaxable + g;
-                    const tc = taxAndClawback(std);
-                    return { std, tc, net: ((totalCashReceived + g) - tc.tax.totalTax) - tc.clawback };
-                };
-                let g;
-                if (evalG(avail).net - baseNet < gapNet) g = avail;
-                else {
-                    let lo = 0, hi = avail;
-                    for (let iter = 0; iter < 50; iter++) {

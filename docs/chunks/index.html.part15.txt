@@ -1,4 +1,4 @@
-[index.html lines 5101-5374; generated piece, edit index.html itself]
+[index.html lines 5108-5381; generated piece, edit index.html itself]
 
         scaleRowsForDisplay(finalRun.scheduleRows, p.showRealDollars).forEach(r => {
             const combinedTargetForRow = (r.targetSpend ?? annualTargetSpend) + (r.eventTotalThisYear || 0);

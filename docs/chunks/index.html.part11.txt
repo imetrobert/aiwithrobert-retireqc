@@ -1,4 +1,4 @@
-[index.html lines 3645-4048; generated piece, edit index.html itself]
+[index.html lines 3649-4052; generated piece, edit index.html itself]
 
     function showSaveBadge(msg) {
         const badge = document.getElementById('saveBadge');

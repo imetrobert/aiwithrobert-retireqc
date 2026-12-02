@@ -1,4 +1,4 @@
-[index.html lines 8037-8052; generated piece, edit index.html itself]
+[index.html lines 8070-8085; generated piece, edit index.html itself]
 
 // ============================================================
 // LANGUAGE (EN / FR) — runtime translation layer

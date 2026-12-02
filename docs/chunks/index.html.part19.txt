@@ -1,4 +1,4 @@
-[index.html lines 6248-6522; generated piece, edit index.html itself]
+[index.html lines 6255-6529; generated piece, edit index.html itself]
 
     // ---- Ask an AI about my plan (2026-12-01): copies a short summary with no names, account numbers or exact
     // balances, plus a prompt, for any free AI chat. Nothing is sent anywhere by this page.

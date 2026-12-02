@@ -1,4 +1,4 @@
-[index.html lines 8524-8751; generated piece, edit index.html itself]
+[index.html lines 8557-8786; generated piece, edit index.html itself]
     P.push(["^Home sale at age (\\d+):$", "Vente de la maison à $1 ans :"]);
     P.push(["^Age (\\d+) · (\\$[\\d,]+) to invest$", "$1 ans · $2 à investir"]);
     P.push(["^Your plan works in (\\d+)% of markets$", "Votre plan fonctionne dans $1 % des marchés"]);
@@ -6,6 +6,8 @@
     P.push(["^From your other income ", "De vos autres revenus "]);
     P.push(["^From the Guaranteed Income Supplement \\(tax-free\\) ", "Du Supplément de revenu garanti (non imposable) "]);
     Object.assign(EXACT, {"GIS (tax-free)": "SRG (non imposable)"});
+    Object.assign(EXACT, {"If one of you dies: the survivor's year before and after": "Si l’un de vous décède : l’année du survivant avant et après", "(today's dollars)": "(dollars d’aujourd’hui)", "Money to spend after tax": "Argent à dépenser après impôt", "QPP (with survivor pension)": "RRQ (avec la rente de conjoint survivant)", "QPP survivor pension added": "Rente de conjoint survivant du RRQ ajoutée", "a year, today's dollars": "par année, dollars d’aujourd’hui", "Alone, all income is taxed on one return, so tax and the OAS clawback usually rise. The survivor pension is 60% of the deceased's QPP, capped so the two pensions together stay under the legal maximum.": "Seul(e), tout le revenu est imposé dans une seule déclaration, donc l’impôt et la récupération de la PSV augmentent habituellement. La rente de conjoint survivant correspond à 60 % de la rente du RRQ du défunt, plafonnée pour que les deux rentes ensemble restent sous le maximum légal."});
+    P.push(["^As a couple \\(age (\\d+)\\)$", "En couple (âge $1)"], ["^Alone \\(age (\\d+)\\)$", "Seul(e) (âge $1)"]);
     var FRAGS = P.map(function (x) { return [new RegExp(x[0].replace(/'/g, "['’]"), 'g'), x[1]]; });
     FRAGS.sort(function (p, q) { return q[0].source.length - p[0].source.length; }); // long, specific patterns first
 
