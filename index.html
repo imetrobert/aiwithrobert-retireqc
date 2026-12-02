@@ -956,6 +956,9 @@ details.resultnote:has(#deficitReportBanner:empty):has(#mcReportBanner:empty){di
                     <div>
                         <label for="oasMonthlyAmt">OAS per month at 65 ($)</label>
                         <input type="number" id="oasMonthlyAmt" value="762.50" step="25">
+                        <label for="oasYearsCanada" style="font-weight:400;font-size:13px;margin-top:4px">Years lived in Canada after age 18 (optional)</label>
+                        <input type="number" id="oasYearsCanada" min="0" max="60" step="1" placeholder="40 or more" oninput="oasFromYears()">
+                        <span class="note-text" id="oasYearsNote" style="font-size:12px">Fewer than 40 years gives a partial OAS: years ÷ 40 of the full amount. Under 10 years: no OAS.</span>
                     </div>
                 </div>
                 <span class="note-text">This is <strong>future income</strong>, not savings you have today. It starts being paid at the age you choose below. If you pick “Automatically find”, the best start age and the final monthly amounts are worked out in the Results step.</span>
@@ -6352,6 +6355,15 @@ The numbers in that example are placeholders from a prior year — replace every
         const c = parseFloat(document.getElementById('careCost').value) || 0, cr = careCredit(c, window._careInc || 0, window._careCouple);
         document.getElementById('careOut').textContent = c > 0 ? (fr ? 'Crédit estimé : environ ' : 'Estimated credit: about ') + '$' + Math.round(cr).toLocaleString('en-CA') + (fr ? ' par année, remboursé même si vous ne payez pas d’impôt.' : ' a year, paid even if you owe no tax.') : '';
     }
+    // ---- OAS from years in Canada (2026-12-02): years after 18 / 40 of the full pension; none under 10 years.
+    // OAS_FULL_MONTHLY = Service Canada maximum at 65 to 74 (Oct-Dec 2026). Update with the tax rules.
+    const OAS_FULL_MONTHLY = 762.50;
+    function oasPartial(years) { const y = Math.floor(Number(years) || 0); return y < 10 ? 0 : Math.round(OAS_FULL_MONTHLY * Math.min(y, 40) / 40 * 100) / 100; }
+    function oasFromYears() {
+        const y = document.getElementById('oasYearsCanada').value;
+        if (y === '' || y == null) return;
+        document.getElementById('oasMonthlyAmt').value = oasPartial(y).toFixed(2);
+    }
     function planSummaryHtml(rows, p, PA, OA, shortAge) {
         const ACCS = [['rrsp', 'RRSP / RRIF', 'rrspDraw'], ['rlif', 'Unlocked RRSP / RRIF', 'rlifUnlockedDraw'], ['lira', 'Locked-in (federal pension + LIRA)', 'liraDraw'], ['nonReg', 'Non-registered savings', 'nonRegDraw'], ['ftq', 'FTQ fund', 'ftqDraw'], ['tfsa', 'TFSA', 'tfsaDraw']];
         const has = v => Math.round(v || 0) !== 0;
@@ -8601,6 +8613,7 @@ The numbers in that example are placeholders from a prior year — replace every
     P.push(["^From your other income ", "De vos autres revenus "]);
     P.push(["^From the Guaranteed Income Supplement \\(tax-free\\) ", "Du Supplément de revenu garanti (non imposable) "]);
     Object.assign(EXACT, {"GIS (tax-free)": "SRG (non imposable)"});
+    Object.assign(EXACT, {"Years lived in Canada after age 18 (optional)": "Années vécues au Canada après 18 ans (facultatif)", "40 or more": "40 ou plus", "Fewer than 40 years gives a partial OAS: years ÷ 40 of the full amount. Under 10 years: no OAS.": "Moins de 40 ans donne une PSV partielle : années ÷ 40 du montant complet. Moins de 10 ans : aucune PSV."});
     Object.assign(EXACT, {"If one of you dies: the survivor's year before and after": "Si l’un de vous décède : l’année du survivant avant et après", "(today's dollars)": "(dollars d’aujourd’hui)", "Money to spend after tax": "Argent à dépenser après impôt", "QPP (with survivor pension)": "RRQ (avec la rente de conjoint survivant)", "QPP survivor pension added": "Rente de conjoint survivant du RRQ ajoutée", "a year, today's dollars": "par année, dollars d’aujourd’hui", "Alone, all income is taxed on one return, so tax and the OAS clawback usually rise. The survivor pension is 60% of the deceased's QPP, capped so the two pensions together stay under the legal maximum.": "Seul(e), tout le revenu est imposé dans une seule déclaration, donc l’impôt et la récupération de la PSV augmentent habituellement. La rente de conjoint survivant correspond à 60 % de la rente du RRQ du défunt, plafonnée pour que les deux rentes ensemble restent sous le maximum légal."});
     P.push(["^As a couple \\(age (\\d+)\\)$", "En couple (âge $1)"], ["^Alone \\(age (\\d+)\\)$", "Seul(e) (âge $1)"]);
     var FRAGS = P.map(function (x) { return [new RegExp(x[0].replace(/'/g, "['’]"), 'g'), x[1]]; });
