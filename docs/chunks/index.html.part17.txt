@@ -1,4 +1,4 @@
-[index.html lines 5721-6038; generated piece, edit index.html itself]
+[index.html lines 5724-6041; generated piece, edit index.html itself]
             const val = id => { const e = document.getElementById(id); return e && e.value !== '' ? e.value : '?'; };
             const mode = document.getElementById('optimizerMode');
             if (!sp && mode && mode.value === 'auto') return 'Start age chosen in Results';

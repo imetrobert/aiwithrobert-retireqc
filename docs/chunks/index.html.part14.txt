@@ -1,4 +1,4 @@
-[index.html lines 4766-5107; generated piece, edit index.html itself]
+[index.html lines 4769-5110; generated piece, edit index.html itself]
                 const evalG = (g) => {
                     const std = standardTaxable + g;
                     const tc = taxAndClawback(std);

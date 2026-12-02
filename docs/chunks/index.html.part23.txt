@@ -1,4 +1,4 @@
-[index.html lines 7314-7616; generated piece, edit index.html itself]
+[index.html lines 7326-7628; generated piece, edit index.html itself]
     function oiUpdateTotal() {
         const t = oiTotal(oiDraft || {}, oiRange());
         document.getElementById('oiTotal').textContent = oiMoney(t.total);

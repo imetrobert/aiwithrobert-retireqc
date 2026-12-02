@@ -1,4 +1,4 @@
-[index.html lines 6780-7042; generated piece, edit index.html itself]
+[index.html lines 6792-7054; generated piece, edit index.html itself]
     function hhYearSnap(run, i) {
         const r = run && run.scheduleRows && run.scheduleRows[i]; if (!r) return null;
         const f = r.inflationIndex || 1, gov = (r.qppInc || r.cppInc || 0);

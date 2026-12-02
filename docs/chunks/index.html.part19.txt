@@ -1,4 +1,4 @@
-[index.html lines 6255-6490; generated piece, edit index.html itself]
+[index.html lines 6258-6502; generated piece, edit index.html itself]
 
     // ---- Ask an AI about my plan (2026-12-01): copies a short summary with no names, account numbers or exact
     // balances, plus a prompt, for any free AI chat. Nothing is sent anywhere by this page.
@@ -98,6 +98,15 @@
         const fr = (document.documentElement.lang || '').toLowerCase().indexOf('fr') === 0;
         const c = parseFloat(document.getElementById('careCost').value) || 0, cr = careCredit(c, window._careInc || 0, window._careCouple);
         document.getElementById('careOut').textContent = c > 0 ? (fr ? 'Crédit estimé : environ ' : 'Estimated credit: about ') + '$' + Math.round(cr).toLocaleString('en-CA') + (fr ? ' par année, remboursé même si vous ne payez pas d’impôt.' : ' a year, paid even if you owe no tax.') : '';
+    }
+    // ---- OAS from years in Canada (2026-12-02): years after 18 / 40 of the full pension; none under 10 years.
+    // OAS_FULL_MONTHLY = Service Canada maximum at 65 to 74 (Oct-Dec 2026). Update with the tax rules.
+    const OAS_FULL_MONTHLY = 762.50;
+    function oasPartial(years) { const y = Math.floor(Number(years) || 0); return y < 10 ? 0 : Math.round(OAS_FULL_MONTHLY * Math.min(y, 40) / 40 * 100) / 100; }
+    function oasFromYears() {
+        const y = document.getElementById('oasYearsCanada').value;
+        if (y === '' || y == null) return;
+        document.getElementById('oasMonthlyAmt').value = oasPartial(y).toFixed(2);
     }
     function planSummaryHtml(rows, p, PA, OA, shortAge) {
         const ACCS = [['rrsp', 'RRSP / RRIF', 'rrspDraw'], ['rlif', 'Unlocked RRSP / RRIF', 'rlifUnlockedDraw'], ['lira', 'Locked-in (federal pension + LIRA)', 'liraDraw'], ['nonReg', 'Non-registered savings', 'nonRegDraw'], ['ftq', 'FTQ fund', 'ftqDraw'], ['tfsa', 'TFSA', 'tfsaDraw']];

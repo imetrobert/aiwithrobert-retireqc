@@ -1,4 +1,4 @@
-[index.html lines 4429-4765; generated piece, edit index.html itself]
+[index.html lines 4432-4768; generated piece, edit index.html itself]
 
             yearReturns.push({ age: currentAgeSim, r: yearRate });
             if (realBasis) yearRate = (1 + yearRate) * (1 + infY) - 1;

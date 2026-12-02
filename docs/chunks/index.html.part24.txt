@@ -1,4 +1,4 @@
-[index.html lines 7617-7968; generated piece, edit index.html itself]
+[index.html lines 7629-7980; generated piece, edit index.html itself]
     function applyAiImport() {
         if (!pendingAiImport) { previewAiImport(); return; }
         const box = document.getElementById('aiImportPreview');

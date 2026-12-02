@@ -1,4 +1,4 @@
-[index.html lines 6491-6779; generated piece, edit index.html itself]
+[index.html lines 6503-6791; generated piece, edit index.html itself]
 
         const cards = document.getElementById('yearCards');
         if (cards) cards.innerHTML = yearCardsHtml(rows, p, annualTarget);
