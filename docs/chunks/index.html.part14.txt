@@ -1,4 +1,33 @@
-[index.html lines 4761-5107; generated piece, edit index.html itself]
+[index.html lines 4769-5100; generated piece, edit index.html itself]
+                        const mid = (lo + hi) / 2;
+                        if (evalG(mid).net - baseNet < gapNet) lo = mid; else hi = mid;
+                    }
+                    g = hi;
+                }
+                if (g > 0) {
+                    const xR = Math.min(g, aR); rrspDraw += xR;
+                    const xU = Math.min(g - xR, aU); rlifUnlockedDraw += xU;
+                    const xL = g - xR - xU; liraDraw += xL;
+                    refillR += xR; refillU += xU; refillL += xL;
+                    pensionEligibleIncome = annualRregop + (currentAgeSim >= 65 ? (liraDraw + rrspDraw + rlifUnlockedDraw) : 0);
+                    const r = evalG(g);
+                    standardTaxable = r.std;
+                    tcResult = r.tc; taxResult = tcResult.tax; taxPaid = taxResult.totalTax;
+                    yearClawback = tcResult.clawback; oasIncNet = oasIncGross - yearClawback;
+                    totalCashReceived += g;
+                    netCashFromTaxableSources = (totalCashReceived - taxPaid) - yearClawback;
+                }
+            };
+            // Optional rule: no TFSA contributions in a year when the market return is zero or negative.
+            // The unused room carries forward, so the next up-year can use it.
+            const tfsaSkipThisYear = (p.tfsaSkipLossYears === 'on') && (yearRate <= 0);
+            if (p.tfsaMaxMode && p.tfsaMaxMode !== 'off' && !tfsaSkipThisYear && tfsaRoom > 1 && regularTfsaDraw === 0
+                && (netCashFromTaxableSources + tfsaDraw) >= combinedTargetThisYear - 1) {
+                const room = tfsaRoom;
+                const surplusNow = () => Math.max(0, netCashFromTaxableSources + tfsaDraw - combinedTargetThisYear);
+                // Guard: while OAS is being received, never let the TFSA refill lift taxable income
+                // past the (indexed) OAS recovery threshold. Unused room simply carries to next year,
+                // so a big refill is spread over several years.
                 const guardOn = (p.tfsaClawbackGuard || 'on') === 'on' && oasIncGross > 0;
                 const headroom = () => guardOn ? Math.max(0, personCount * taxRules.oasClawbackThreshold - standardTaxable) : undefined;
                 tuPurpose = 'refill';
@@ -10,7 +39,7 @@
             totalWithholdingTax += withholdingTax;
             totalTaxesPaid += taxPaid;
             totalTaxesPaidToday += taxPaid / idxY;
-            lastStandardTaxable = standardTaxable; lastOasGross = oasIncGross;
+            lastStandardTaxable = standardTaxable; lastOasGross = oasIncGross; gisPrevInc = Math.max(0, standardTaxable - oasIncGross);
             totalClawback += yearClawback;
 
             let actualNetTakeHome = netCashFromTaxableSources + tfsaDraw;
@@ -76,7 +105,7 @@
                 rrspDraw, simRrsp, liraDraw, simLira, nonRegDraw, simNonReg,
                 ftqDraw, simFtq, tfsaDraw, simTfsa,
                 rlifTransferThisYear, rlifUnlockedDraw, simRlifUnlocked, oRrsp: opn.rrsp, oRlif: opn.rlif, oLira: opn.lira, oBell: opn.bell, oNon: opn.non, oFtq: opn.ftq, oTfsa: opn.tfsa, ulBellBefore: ul.bB, ulOtherBefore: ul.oB, ulFromBell: ul.fB, ulFromOther: ul.fO, ulOtherElig: ul.elig,
-                qppInc, oasIncGross, oasIncNet, pensionInc: annualRregop, otherInc: otherIncY, fedDcDraw, simFedDcBal: simFedDc, clawback: yearClawback,
+                qppInc, oasIncGross, oasIncNet, pensionInc: annualRregop, otherInc: otherIncY, gisInc: gisIncY, fedDcDraw, simFedDcBal: simFedDc, clawback: yearClawback,
                 taxPaid, withholdingTax, whtRrsp: whtP.whtRrsp, whtRlif: whtP.whtRlif, whtLira: whtP.whtLira, whtFtq: whtP.whtFtq, actualNetTakeHome, reinvested, nonRegYieldIncome, targetSpend: annualNetNeedY, inflationIndex: idxY, extraRegWithdrawal: extraRegThisYear, tfsaContribution: reinvestToTfsa, tfsaSkippedLossYear: !!(tfsaSkipThisYear && tfsaRoom > 1 && p.tfsaMaxMode && p.tfsaMaxMode !== 'off'), tfsaAnnualLimit: tfsaLimitY, tfsaRoomLeft: tfsaRoom, nonRegGainFraction: nonRegGainFrac, nonRegCostBase: nonRegACB,
                 splitBase: standardTaxable, splitElig: pensionEligibleIncome, splitAdj,
                 eventTotalThisYear, eventNamesThisYear, eventDetailsThisYear, purposes
@@ -271,6 +300,7 @@
         const showRlifCols = !!p.rlifUnlockEnabled;
         const showPensionCol = finalRun.scheduleRows.some(r => (r.pensionInc || 0) > 0);
         const showOtherCol = finalRun.scheduleRows.some(r => (r.otherInc || 0) > 0);
+        const showGisCol = finalRun.scheduleRows.some(r => (r.gisInc || 0) > 0);
         let schedHtml = `
             <table class="sched-table">
                 <tr>
@@ -293,6 +323,7 @@
                     <th class="col-income">OAS (gross)</th>
                     ${showPensionCol ? '<th class="col-income">Employer Pension</th>' : ''}
                     ${showOtherCol ? '<th class="col-income">Other income</th>' : ''}
+                    ${showGisCol ? '<th class="col-income">GIS (tax-free)</th>' : ''}
                     <th class="col-tax">OAS Clawback</th>
                     <th class="col-tax">Est. Tax</th>
                     <th class="col-tax">Withholding 🔶</th>
@@ -300,49 +331,3 @@
                     <th class="col-total">Net Spend</th>
                 </tr>
         `;
-
-        scaleRowsForDisplay(finalRun.scheduleRows, p.showRealDollars).forEach(r => {
-            const combinedTargetForRow = (r.targetSpend ?? annualTargetSpend) + (r.eventTotalThisYear || 0);
-            const isDeficitYear = r.age <= p.lifeExpectancy && r.actualNetTakeHome < combinedTargetForRow * 0.98;
-            schedHtml += `
-                <tr class="${isDeficitYear ? 'deficit-row' : ''}">
-                    ${ageCellHtml(r)}
-                    <td class="col-total" style="font-weight:bold;">${fmtNum((r.targetSpend ?? annualTargetSpend) / 12)}</td>
-                    <td class="col-neutral" style="color: ${r.rate < 0 ? '#dc2626' : 'inherit'}">${(r.rate * 100).toFixed(1)}%</td>
-                    ${drawCellHtml(r, 'rrsp')}
-                    <td class="col-balance">${fmtNum(r.simRrsp)}</td>
-                    ${showRlifCols ? `<td class="col-special" style="${r.rlifTransferThisYear > 0 ? 'font-weight:bold' : ''}">${r.rlifTransferThisYear > 0 ? fmtNum(r.rlifTransferThisYear) : '—'}</td>${drawCellHtml(r, 'rlif')}<td class="col-balance">${fmtNum(r.simRlifUnlocked)}</td>` : ''}
-                    ${drawCellHtml(r, 'lira')}
-                    <td class="col-balance">${fmtNum(r.simLira)}</td>
-                    ${drawCellHtml(r, 'nonReg')}
-                    <td class="col-balance">${fmtNum(r.simNonReg)}</td>
-                    ${drawCellHtml(r, 'ftq')}
-                    <td class="col-balance">${fmtNum(r.simFtq)}</td>
-                    ${drawCellHtml(r, 'tfsa')}
-                    <td class="col-balance">${fmtNum(r.simTfsa)}</td>
-                    <td class="col-special">${(r.tfsaContribution || 0) > 1 ? fmtNum(r.tfsaContribution) : (r.tfsaSkippedLossYear ? '⛔ loss yr' : '—')}</td>
-                    <td class="col-income">${fmtNum(r.qppInc)}</td>
-                    <td class="col-income">${fmtNum(r.oasIncGross)}</td>
-                    ${showPensionCol ? `<td class="col-income">${fmtNum(r.pensionInc)}</td>` : ''}
-                    ${showOtherCol ? `<td class="col-income">${fmtNum(r.otherInc)}</td>` : ''}
-                    <td class="col-tax">${r.clawback > 0 ? '(' + fmtNum(r.clawback) + ')' : '—'}</td>
-                    <td class="col-tax">(${fmtNum(r.taxPaid)})</td>
-                    <td class="col-tax" style="${r.withholdingTax > 0 ? 'font-weight:bold;' : ''}">${r.withholdingTax > 0 ? '🔶 (' + fmtNum(r.withholdingTax) + ')' : '—'}</td>
-                    <td class="col-special">${r.reinvested > 0 ? fmtNum(r.reinvested) : '—'}</td>
-                    <td class="col-total" style="color:${isDeficitYear ? '#dc2626' : 'inherit'}">(${fmtNum(r.actualNetTakeHome)})</td>
-                </tr>
-            `;
-        });
-        schedHtml += `</table>`;
-        const legendHtml = `
-            <div class="sched-legend">
-                <span><span class="swatch" style="background:#a7f3d0;"></span>Income received (withdrawals, QPP, OAS)</span>
-                <span><span class="swatch" style="background:#bfdbfe;"></span>Balance remaining in account</span>
-                <span><span class="swatch" style="background:#fecaca;"></span>Tax / clawback (money taken away)</span>
-                <span>🔶 = withholding tax applied that year (immediate cash-flow hit)</span>
-                <span><span class="swatch" style="background:#fde68a;"></span>One-off transfer or reinvestment (not spent)</span>
-                <span><span class="swatch" style="background:#cbd5e1;"></span>Net spend (bottom line, after tax)</span>
-                <span>📈 Monthly Spend = your monthly amount after inflation (before one-off events), ${p.showRealDollars ? "shown in today's dollars" : (((p.inflationMode || 'none') !== 'none') ? 'shown in future dollars — it rises each year to keep your purchasing power' : 'flat: inflation is turned off')}</span>
-            </div>
-        `;
-        document.getElementById('scheduleOutput').innerHTML = purposeToolbarHtml() + legendHtml + schedHtml;

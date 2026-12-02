@@ -1,4 +1,4 @@
-[index.html lines 2913-3293; generated piece, edit index.html itself]
+[index.html lines 2924-3304; generated piece, edit index.html itself]
 
         document.getElementById('currentRrsp').value = p.currentRrsp ?? 250000;
         document.getElementById('contribRrsp').value = p.contribRrsp ?? 5000;

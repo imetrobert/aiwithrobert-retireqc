@@ -1,4 +1,33 @@
-[index.html lines 4417-4760; generated piece, edit index.html itself]
+[index.html lines 4425-4768; generated piece, edit index.html itself]
+
+            yearReturns.push({ age: currentAgeSim, r: yearRate });
+            if (realBasis) yearRate = (1 + yearRate) * (1 + infY) - 1;
+
+            let qppInc = pensionAmt(p.qppMonthlyAmt, qppAge, currentAgeSim) * idxY;
+            let oasIncGross = oasAmt(p.oasMonthlyAmt, oasAge, currentAgeSim) * idxY;
+            if (p.calcMode === 'couple') {
+                qppInc += pensionAmt(p.spouseQppMonthlyAmt, p.spouseQppStartAge, spouseAgeSim) * idxY;
+                oasIncGross += oasAmt(p.spouseOasMonthlyAmt, p.spouseOasStartAge, spouseAgeSim) * idxY;
+            }
+
+            // Other income the user expects (work, rental, business): taxed as ordinary income, not pension income.
+            let otherIncY = 0;
+            if (p.otherIncOn) {
+                const oiBase = p.otherIncListOn ? (parseFloat((p.otherIncList || {})[Math.floor(currentAgeSim)]) || 0) : (parseFloat(p.otherIncAmt) || 0);
+                otherIncY = Math.max(0, oiBase) * (p.otherIncBasis === 'year' ? 1 : idxY);
+            }
+            let totalPublicPens = qppInc + oasIncGross + annualRregop + otherIncY;
+
+            // Guaranteed Income Supplement (tax-free): see gisAnnual. The first year uses this
+            // year's pensions as the income estimate; later years use last year's income without OAS.
+            let gisIncY = 0;
+            if (!p.hhRole && (p.gisOn || 'on') === 'on' && currentAgeSim >= 65 && oasIncGross > 0) {
+                const gisInc0 = gisPrevInc === null ? Math.max(0, totalPublicPens - oasIncGross) : gisPrevInc;
+                const gisCouple = p.calcMode === 'couple';
+                const spouseOas = gisCouple && spouseAgeSim >= 65 && oasAmt(p.spouseOasMonthlyAmt, p.spouseOasStartAge, spouseAgeSim) > 0;
+                if (!gisCouple) gisIncY = gisAnnual(gisInc0, 'single', taxRules, idxY);
+                else if (spouseOas) gisIncY = 2 * (gisAnnual(gisInc0, 'couple', taxRules, idxY));
+            }
 
             // LUMP-SUM LIFE EVENTS (wedding, health crisis, etc.): funded in
             // the most tax-efficient order — TFSA first (tax-free, no income
@@ -36,7 +65,7 @@
                 if (eventNamesThisYear.length) eventLog.push({ age: currentAgeSim, names: eventNamesThisYear, amount: eventTotalThisYear, viaTfsa: eventTfsaDraw, viaNonReg: eventNonRegDraw, viaRegistered: eventRegisteredNeed });
             }
 
-            let taxableNeeded = Math.max(0, annualNetNeedY - totalPublicPens) + eventRegisteredNeed;
+            let taxableNeeded = Math.max(0, annualNetNeedY - totalPublicPens - gisIncY) + eventRegisteredNeed;
 
             // LIRA/LIF access is jurisdiction-driven. A LIF can only be opened
             // from the earliest age below (55 for both Quebec and federal
@@ -221,7 +250,7 @@
             // Cash actually in the household's hands differs from standardTaxable
             // only for the non-reg draw: the FULL nonRegDraw is real cash received
             // (principal + gain), even though only the gain portion was taxable.
-            let totalCashReceived = rrspDraw + rlifUnlockedDraw + liraDraw + nonRegDraw + ftqDraw + totalPublicPens;
+            let totalCashReceived = rrspDraw + rlifUnlockedDraw + liraDraw + nonRegDraw + ftqDraw + totalPublicPens + gisIncY;
             let netCashFromTaxableSources = (totalCashReceived - taxPaid) - yearClawback;
             // eventTfsaDraw was already received (tax-free) and counts toward
             // meeting this year's combined target before the regular TFSA
@@ -248,7 +277,7 @@
                     const nd = nonRegDraw + extra;
                     const std = rrspDraw + rlifUnlockedDraw + liraDraw + nd * cgRatio + ftqDraw + totalPublicPens + nonRegYieldIncome;
                     const tc = taxAndClawback(std);
-                    const cash = rrspDraw + rlifUnlockedDraw + liraDraw + nd + ftqDraw + totalPublicPens;
+                    const cash = rrspDraw + rlifUnlockedDraw + liraDraw + nd + ftqDraw + totalPublicPens + gisIncY;
                     return { nd, std, tc, net: (cash - tc.tax.totalTax) - tc.clawback };
                 };
                 let extra;
@@ -273,7 +302,7 @@
                     taxPaid = taxResult.totalTax;
                     yearClawback = tcResult.clawback;
                     oasIncNet = oasIncGross - yearClawback;
-                    totalCashReceived = rrspDraw + rlifUnlockedDraw + liraDraw + nonRegDraw + ftqDraw + totalPublicPens;
+                    totalCashReceived = rrspDraw + rlifUnlockedDraw + liraDraw + nonRegDraw + ftqDraw + totalPublicPens + gisIncY;
                     netCashFromTaxableSources = (totalCashReceived - taxPaid) - yearClawback;
                 }
             };
@@ -314,32 +343,3 @@
                 else {
                     let lo = 0, hi = avail;
                     for (let iter = 0; iter < 50; iter++) {
-                        const mid = (lo + hi) / 2;
-                        if (evalG(mid).net - baseNet < gapNet) lo = mid; else hi = mid;
-                    }
-                    g = hi;
-                }
-                if (g > 0) {
-                    const xR = Math.min(g, aR); rrspDraw += xR;
-                    const xU = Math.min(g - xR, aU); rlifUnlockedDraw += xU;
-                    const xL = g - xR - xU; liraDraw += xL;
-                    refillR += xR; refillU += xU; refillL += xL;
-                    pensionEligibleIncome = annualRregop + (currentAgeSim >= 65 ? (liraDraw + rrspDraw + rlifUnlockedDraw) : 0);
-                    const r = evalG(g);
-                    standardTaxable = r.std;
-                    tcResult = r.tc; taxResult = tcResult.tax; taxPaid = taxResult.totalTax;
-                    yearClawback = tcResult.clawback; oasIncNet = oasIncGross - yearClawback;
-                    totalCashReceived += g;
-                    netCashFromTaxableSources = (totalCashReceived - taxPaid) - yearClawback;
-                }
-            };
-            // Optional rule: no TFSA contributions in a year when the market return is zero or negative.
-            // The unused room carries forward, so the next up-year can use it.
-            const tfsaSkipThisYear = (p.tfsaSkipLossYears === 'on') && (yearRate <= 0);
-            if (p.tfsaMaxMode && p.tfsaMaxMode !== 'off' && !tfsaSkipThisYear && tfsaRoom > 1 && regularTfsaDraw === 0
-                && (netCashFromTaxableSources + tfsaDraw) >= combinedTargetThisYear - 1) {
-                const room = tfsaRoom;
-                const surplusNow = () => Math.max(0, netCashFromTaxableSources + tfsaDraw - combinedTargetThisYear);
-                // Guard: while OAS is being received, never let the TFSA refill lift taxable income
-                // past the (indexed) OAS recovery threshold. Unused room simply carries to next year,
-                // so a big refill is spread over several years.

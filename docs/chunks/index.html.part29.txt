@@ -1,9 +1,11 @@
-[index.html lines 8330-8555; generated piece, edit index.html itself]
+[index.html lines 8370-8597; generated piece, edit index.html itself]
     P.push(["^Home sale at age (\\d+):$", "Vente de la maison à $1 ans :"]);
     P.push(["^Age (\\d+) · (\\$[\\d,]+) to invest$", "$1 ans · $2 à investir"]);
     P.push(["^Your plan works in (\\d+)% of markets$", "Votre plan fonctionne dans $1 % des marchés"]);
     P.push(["^Judged across all (\\d+) simulated markets, not just this run\\.$", "Évalué sur les $1 marchés simulés, pas seulement cette simulation."]);
     P.push(["^From your other income ", "De vos autres revenus "]);
+    P.push(["^From the Guaranteed Income Supplement \\(tax-free\\) ", "Du Supplément de revenu garanti (non imposable) "]);
+    Object.assign(EXACT, {"GIS (tax-free)": "SRG (non imposable)"});
     var FRAGS = P.map(function (x) { return [new RegExp(x[0].replace(/'/g, "['’]"), 'g'), x[1]]; });
     FRAGS.sort(function (p, q) { return q[0].source.length - p[0].source.length; }); // long, specific patterns first
 

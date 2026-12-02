@@ -1,4 +1,4 @@
-[index.html lines 4038-4416; generated piece, edit index.html itself]
+[index.html lines 4049-4424; generated piece, edit index.html itself]
 
         // The tax bill is paid from cash beyond spending, so cash beyond spending is "tax" until
         // the bill is covered, in this order: pension income above everyday spending, the gap-fill
@@ -180,6 +180,20 @@
         });
     }
 
+    // ---- Guaranteed Income Supplement (2026-12-01). Tax-free, paid from 65 with OAS, based on LAST year's income
+    // without OAS. The basic part falls by 50% of income (single) or 25% of the couple's combined income (each, when
+    // both get OAS); the top-up part falls by 25% of income above $2,000 (single) or 12.5% of combined income above
+    // $4,000 (each). With the October-December 2026 amounts this reproduces canada.ca's income cut-offs within ~$30.
+    // Not estimated: a spouse who gets no OAS or the Allowance, household mode, residence under 10 years.
+    function gisAnnual(incomeExOas, cat, rules, idx) {
+        const single = cat === 'single';
+        const max = (single ? rules.gisSingleMaxMonthly : rules.gisCoupleMaxMonthly) * 12 * idx;
+        const topCut = (single ? rules.gisSingleTopupCutoff : rules.gisCoupleTopupCutoff) * idx;
+        const topFree = (single ? 2000 : 4000) * idx, topRate = single ? 0.25 : 0.125, baseRate = single ? 0.5 : 0.25;
+        if (!(max > 0)) return 0;
+        const top = Math.max(0, topRate * (topCut - topFree)), base = Math.max(0, max - top), inc = Math.max(0, incomeExOas);
+        return Math.max(0, base - baseRate * inc) + Math.max(0, top - topRate * Math.max(0, inc - topFree));
+    }
     function runSimulation(p, qppAge, oasAge, taxRulesBase, wantPurposes) {
         const currentYear = new Date().getFullYear();
         const yearsToRet = Math.max(0, p.targetAge - p.currentAge);
@@ -246,6 +260,7 @@
         const tfsaPersons = p.calcMode === 'couple' ? 2 : 1;
         const tfsaLimitAtAge = (age) => (inflOn ? Math.round(TFSA_ANNUAL_LIMIT * idxAtAge(age) / 500) * 500 : TFSA_ANNUAL_LIMIT) * tfsaPersons;
         let tfsaRoom = Math.max(0, p.tfsaRoomNow || 0), lastTfsaDraw = 0;
+        let gisPrevInc = null; // last year's income without OAS (GIS test)
         let lastStandardTaxable = 0, lastOasGross = 0; // final-year income, used to stack the tax-at-death on top
         let scheduleRows = [];
         const yearReturns = [];   // the market return drawn for each year of this run (used by the Monte Carlo run summary)
@@ -360,21 +375,3 @@
                     yearRate = p.customFallbackReturn / 100;
                 }
             }
-
-            yearReturns.push({ age: currentAgeSim, r: yearRate });
-            if (realBasis) yearRate = (1 + yearRate) * (1 + infY) - 1;
-
-            let qppInc = pensionAmt(p.qppMonthlyAmt, qppAge, currentAgeSim) * idxY;
-            let oasIncGross = oasAmt(p.oasMonthlyAmt, oasAge, currentAgeSim) * idxY;
-            if (p.calcMode === 'couple') {
-                qppInc += pensionAmt(p.spouseQppMonthlyAmt, p.spouseQppStartAge, spouseAgeSim) * idxY;
-                oasIncGross += oasAmt(p.spouseOasMonthlyAmt, p.spouseOasStartAge, spouseAgeSim) * idxY;
-            }
-
-            // Other income the user expects (work, rental, business): taxed as ordinary income, not pension income.
-            let otherIncY = 0;
-            if (p.otherIncOn) {
-                const oiBase = p.otherIncListOn ? (parseFloat((p.otherIncList || {})[Math.floor(currentAgeSim)]) || 0) : (parseFloat(p.otherIncAmt) || 0);
-                otherIncY = Math.max(0, oiBase) * (p.otherIncBasis === 'year' ? 1 : idxY);
-            }
-            let totalPublicPens = qppInc + oasIncGross + annualRregop + otherIncY;

@@ -1,4 +1,4 @@
-[index.html lines 3294-3633; generated piece, edit index.html itself]
+[index.html lines 3305-3644; generated piece, edit index.html itself]
 
     // Run fn with a fixed random stream so the same inputs always give the same result (and different
     // scenarios face the same random markets). Restores the real random source afterwards.

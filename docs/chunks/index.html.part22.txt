@@ -1,4 +1,27 @@
-[index.html lines 7082-7376; generated piece, edit index.html itself]
+[index.html lines 7099-7389; generated piece, edit index.html itself]
+
+    function showInfo(title, html) {
+        let sh = document.getElementById('infoSheet');
+        if (!sh) {
+            sh = document.createElement('div'); sh.id = 'infoSheet';
+            sh.innerHTML = '<div class="bd" onclick="closeInfo()"></div><div class="sh" role="dialog" aria-modal="true"><h3></h3><div class="tx"></div><button type="button" class="x secondary" onclick="closeInfo()"><span>Got it</span></button></div>';
+            document.body.appendChild(sh);
+        }
+        let ttl = title || 'More info';
+        if (window.QCRP_I18N && QCRP_I18N.lang === 'fr') {
+            const a = QCRP_I18N.tr(ttl);
+            if (a !== ttl) ttl = a; else { const b = QCRP_I18N.tr(ttl + ':'); if (b !== ttl + ':') ttl = b.replace(/[\s\u00a0]*:+$/, ''); }
+        }
+        sh.querySelector('h3').textContent = ttl;
+        sh.querySelector('.tx').innerHTML = html;
+        sh.classList.add('open');
+        if (window.QCRP_I18N && QCRP_I18N.refresh) QCRP_I18N.refresh();
+    }
+    function closeInfo() { const sh = document.getElementById('infoSheet'); if (sh) sh.classList.remove('open'); }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeInfo(); closeExp(); } });
+    function initInfoNotes() {
+        document.querySelectorAll('.note-text').forEach(n => {
+            if (n.id || n.dataset.info || n.closest('#infoSheet')) return;
             const txt = (n.textContent || '').trim();
             if (txt.length <= 90) return;
             let title = 'More info', prev = n.previousElementSibling;
@@ -266,31 +289,4 @@
         box.innerHTML = h;
         pendingAiImport = check.values;
         btn.hidden = false;
-    }
-    function applyAiImport() {
-        if (!pendingAiImport) { previewAiImport(); return; }
-        const box = document.getElementById('aiImportPreview');
-        const applied = [], skipped = [];
-        const ticks = {};
-        document.querySelectorAll('#aiImportPreview .aiTick').forEach(t => { ticks[t.dataset.key] = t.checked; });
-        AI_FIELDS.forEach(f => {   // calcMode is first in the list, so the spouse sections open before their fields are set
-            if (!(f.key in pendingAiImport) || !ticks[f.key]) return;
-            const el = document.getElementById(f.key);
-            if (!el) return;
-            if (EXP.on && (f.key === 'spendAmount' || f.key === 'spendFrequency')) { skipped.push(f.label); return; }
-            const v = pendingAiImport[f.key];
-            if (f.type === 'bool') el.checked = v; else el.value = v;
-            if (f.type !== 'bool' && String(el.value) !== String(v)) { skipped.push(f.label); return; }
-            el.dispatchEvent(new Event('input', { bubbles: true }));
-            el.dispatchEvent(new Event('change', { bubbles: true }));
-            applied.push(f.label);
-        });
-        refreshCollapsibleSummaries();
-        pendingAiImport = null;
-        document.getElementById('aiApplyBtn').hidden = true;
-        document.getElementById('aiImportJson').value = '';
-        box.innerHTML = applied.length
-            ? '<div class="ai-msg good">✓ Applied ' + applied.length + ' value' + (applied.length === 1 ? '' : 's') + '. Review them in step 2, adjust anything that\'s off, then calculate.' + (skipped.length ? ' Couldn\'t set: ' + escHtml(skipped.join(', ')) + '.' : '') + '</div>'
-            : '<div class="ai-msg bad">Nothing was ticked, so nothing changed.</div>';
-        showSaveBadge('✓ Personalized — review step 2');
     }
