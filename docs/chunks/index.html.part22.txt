@@ -1,4 +1,79 @@
-[index.html lines 7078-7410; generated piece, edit index.html itself]
+[index.html lines 7043-7313; generated piece, edit index.html itself]
+    function expState() { if (!EXP || !Array.isArray(EXP.items)) EXP = { on: false, freq: 'monthly', items: [] }; return EXP; }
+    function expMult(f) { return f === 'weekly' ? 52 : f === 'yearly' ? 1 : 12; }
+    function expFreqOf(i, fallback) { return (i && (i.freq === 'weekly' || i.freq === 'monthly' || i.freq === 'yearly')) ? i.freq : (fallback === 'weekly' || fallback === 'yearly' ? fallback : 'monthly'); }
+    // total of the list in the unit 'unit' (monthly/weekly/yearly): every row is converted from its own frequency
+    function expTotal(items, unit) { let t = 0; (items || []).forEach(i => { t += Math.max(0, parseFloat(i && i.amount) || 0) * expMult(expFreqOf(i, unit)); }); return Math.round(t / expMult(unit) * 100) / 100; }
+    function expClean(items, fallback) {
+        return (Array.isArray(items) ? items : []).map(i => ({ name: String((i && i.name) || '').slice(0, 60), amount: Math.max(0, parseFloat(i && i.amount) || 0), freq: expFreqOf(i, fallback), pct: (i && i.pct !== null && i.pct !== undefined && i.pct !== '' && isFinite(parseFloat(i.pct))) ? Math.min(100, Math.max(0, parseFloat(i.pct))) : null }))
+            .filter(i => i.amount > 0).slice(0, 60);
+    }
+    // "Just me" but living with a spouse/others: each expense has a "Your %" (blank = 100%); only your share drives spending.
+    function expShareMode() { const la = document.getElementById('livesAlone'); return !hhIsCouple() && !!la && la.value === 'no'; }
+    function expSpend(items, unit) {
+        if (!expShareMode()) return expTotal(items, unit);
+        let t = 0; (items || []).forEach(i => { const pc = (i && i.pct !== null && i.pct !== undefined && i.pct !== '' && isFinite(parseFloat(i.pct))) ? Math.min(100, Math.max(0, parseFloat(i.pct))) : 100; t += Math.max(0, parseFloat(i && i.amount) || 0) * expMult(expFreqOf(i, unit)) * pc / 100; });
+        return Math.round(t / expMult(unit) * 100) / 100;
+    }
+    function expDefFreq() { const e = document.getElementById('expAllFreq'); return e ? e.value : 'monthly'; }
+    function expSetAllFreq() { const f = expDefFreq(); expDraft.items.forEach(i => { i.freq = f; }); expRender(); }
+    function expSetAll() {
+        const v = parseFloat(document.getElementById('expAllPct').value);
+        if (!isFinite(v) || v < 0 || v > 100) { document.getElementById('expShareMsg').textContent = 'Enter a percent from 0 to 100.'; return; }
+        expDraft.items.forEach(i => { i.pct = (v === 100 && !hhIsCouple()) ? '' : String(v); });
+        document.getElementById('expShareMsg').textContent = ''; expRender();
+    }
+    function expMoney(n) { return '$' + n.toLocaleString('en-CA', { maximumFractionDigits: 2 }); }
+    function expLoad(p) {   // called by populateForm
+        const items = expClean(p && p.expenseItems, p && p.expenseFreq);
+        EXP = { on: !!(p && p.expenseOn) && items.length > 0, freq: (p && p.expenseFreq === 'weekly') ? 'weekly' : 'monthly', items: items };
+        expDraft = null;
+        expSync();
+    }
+    function expSync() {
+        const s = expState(); if (s.on && !s.items.length) s.on = false;
+        const amt = document.getElementById('spendAmount'), fr = document.getElementById('spendFrequency');
+        if (!amt || !fr) return;
+        if (s.on) { fr.value = s.freq; amt.value = expSpend(s.items, s.freq); }
+        amt.disabled = s.on; fr.disabled = s.on;
+        const box = document.getElementById('expLockBox'), link = document.getElementById('expLinkRow');
+        if (box) box.hidden = !s.on;
+        if (link) link.style.display = s.on ? 'none' : '';
+        if (s.on) document.getElementById('expLockText').textContent = (expShareMode() ? 'Your share of the expenses adds up to ' : 'Your expenses add up to ') + expMoney(expSpend(s.items, s.freq)) + ' a ' + freqWord(s.freq) + '.';
+        if (typeof updateSpendFrequencyLabel === 'function') updateSpendFrequencyLabel();
+        if (window.QCRP_I18N && QCRP_I18N.refresh) QCRP_I18N.refresh();
+    }
+    (function () { const la = document.getElementById('livesAlone'); if (la) la.addEventListener('change', function () { expSync(); if (typeof hhUi === 'function') hhUi(); }); })();
+    function expStop() {
+        const s = expState(); s.on = false; expDraft = null; closeExp(); expSync();
+        const amt = document.getElementById('spendAmount');
+        amt.dispatchEvent(new Event('input', { bubbles: true })); amt.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    function buildExpSheet() {
+        let sh = document.getElementById('expSheet'); if (sh) return sh;
+        sh = document.createElement('div'); sh.id = 'expSheet';
+        sh.innerHTML = '<div class="bd" onclick="closeExp()"></div><div class="sh" role="dialog" aria-modal="true">'
+            + '<h3>Your expenses</h3>'
+            + '<span class="exp-note">Enter regular recurring expenses only (groceries, utilities, insurance, subscriptions). Do not add one-time or specific-year costs here: add those in Life events instead.</span>'
+            + '<button type="button" class="link-btn" onclick="expToEvents()">Go to Life events →</button>'
+            + '<span class="exp-note">Enter today\'s money. These costs are raised for inflation each year as the plan moves forward.</span>'
+            + '<span class="exp-note">Each expense has its own frequency (some bills are weekly, monthly or yearly). Enter the amount as you are billed.</span>'
+            + '<label for="expAllFreq">Set all rows to</label><div class="exp-btns"><select id="expAllFreq"><option value="monthly">Monthly</option><option value="weekly">Weekly</option><option value="yearly">Yearly</option></select><button type="button" class="secondary" onclick="expSetAllFreq()">Set all rows</button></div>'
+            + '<div id="expHhBox" hidden>'
+            + '<button type="button" class="secondary" onclick="hhRecommendSplit()">Recommend an optimized split</button><div class="exp-rec" id="expRec"></div></div>'
+            + '<div id="expShareBox" hidden><span class="exp-note" id="expCoupleNote" hidden>Each row has two boxes, one for each of you. Change either one and the other adjusts so they always add up to 100%. Leave both blank to use the automatic split. Your spouse can change these too: tap their name, then "Household expenses".</span><span class="exp-note" id="expShareNote">You live with others, so enter the % of each expense that you pay. The other box shows the rest (spouse or others) and adjusts with it. Blank means you pay 100%. Only your share goes into the plan.</span>'
+            + '<label for="expAllPct" id="expAllPctLbl">My share of all expenses (%)</label><div class="exp-btns"><input type="number" id="expAllPct" min="0" max="100" step="any" inputmode="decimal" placeholder="100" style="max-width:110px"><button type="button" class="secondary" onclick="expSetAll()">Apply to all rows</button></div><div class="exp-rec" id="expShareMsg"></div></div>'
+            + '<div id="expList"></div>'
+            + '<button type="button" class="secondary" onclick="expAddRow()">+ Add an expense</button>'
+            + '<div class="exp-tot" id="expAllRow" hidden><span id="expAllLbl">Household total per month</span><b id="expAll">$0</b></div>'
+            + '<div class="exp-tot" id="expSplitRow" hidden><span id="expSplitMe"></span><span id="expSplitSp"></span></div>'
+            + '<div class="exp-tot"><span id="expTotLbl">Total per month</span><b id="expTotal">$0</b></div>'
+            + '<div class="exp-err" id="expErr" hidden>Add at least one expense with an amount, or tap Cancel.</div>'
+            + '<div class="exp-btns"><button type="button" class="link-btn" id="expStopBtn" onclick="expStop()">Stop using the list</button></div>'
+            + '<div class="exp-save"><button type="button" class="secondary" onclick="expCancel()">Cancel</button><button type="button" onclick="expCommit()">Save for this scenario</button></div></div>';
+        document.body.appendChild(sh);
+        return sh;
+    }
     function openExpenses() {
         if (!expDraft) { const s = expState(); expDraft = { freq: s.freq, items: s.items.map(i => ({ name: i.name, amount: i.amount, freq: i.freq, pct: (i.pct === null || i.pct === undefined) ? '' : i.pct })) }; }
         while (expDraft.items.length < 3) expDraft.items.push({ name: '', amount: '', freq: 'monthly' });
@@ -195,140 +270,3 @@
         }
         oiUpdateTotal();
     }
-    function oiUpdateTotal() {
-        const t = oiTotal(oiDraft || {}, oiRange());
-        document.getElementById('oiTotal').textContent = oiMoney(t.total);
-        document.getElementById('oiErr').hidden = true;
-    }
-    function oiCommit() {
-        const r = oiRange(), list = oiClean(oiDraft);
-        if (!r || !oiTotal(list, r).years) { document.getElementById('oiErr').hidden = false; return; }
-        OI = { on: true, list: list };
-        oiDraft = null; closeOi(); oiUi();
-        try { saveProfileProgress(); showSaveBadge('Saved for this scenario'); } catch (e) { /* ignore */ }
-    }
-
-    function showInfo(title, html) {
-        let sh = document.getElementById('infoSheet');
-        if (!sh) {
-            sh = document.createElement('div'); sh.id = 'infoSheet';
-            sh.innerHTML = '<div class="bd" onclick="closeInfo()"></div><div class="sh" role="dialog" aria-modal="true"><h3></h3><div class="tx"></div><button type="button" class="x secondary" onclick="closeInfo()"><span>Got it</span></button></div>';
-            document.body.appendChild(sh);
-        }
-        let ttl = title || 'More info';
-        if (window.QCRP_I18N && QCRP_I18N.lang === 'fr') {
-            const a = QCRP_I18N.tr(ttl);
-            if (a !== ttl) ttl = a; else { const b = QCRP_I18N.tr(ttl + ':'); if (b !== ttl + ':') ttl = b.replace(/[\s\u00a0]*:+$/, ''); }
-        }
-        sh.querySelector('h3').textContent = ttl;
-        sh.querySelector('.tx').innerHTML = html;
-        sh.classList.add('open');
-        if (window.QCRP_I18N && QCRP_I18N.refresh) QCRP_I18N.refresh();
-    }
-    function closeInfo() { const sh = document.getElementById('infoSheet'); if (sh) sh.classList.remove('open'); }
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeInfo(); closeExp(); } });
-    function initInfoNotes() {
-        document.querySelectorAll('.note-text').forEach(n => {
-            if (n.id || n.dataset.info || n.closest('#infoSheet')) return;
-            const txt = (n.textContent || '').trim();
-            if (txt.length <= 90) return;
-            let title = 'More info', prev = n.previousElementSibling;
-            for (let i = 0; i < 6 && prev; i++, prev = prev.previousElementSibling) {
-                if (prev.tagName === 'LABEL') { title = prev.textContent.trim().replace(/:+$/, ''); break; }
-            }
-            // Two notes in a row share one button: the second is added to the first one's pop-up.
-            const prevBtn = n.previousElementSibling;
-            if (prevBtn && prevBtn.classList.contains('info-btn') && prevBtn._holder) {
-                prevBtn._holder.insertAdjacentHTML('beforeend', '<p>' + n.innerHTML + '</p>');
-                n.dataset.info = '1'; n.remove(); return;
-            }
-            const holder = document.createElement('div');
-            holder.innerHTML = '<p>' + n.innerHTML + '</p>';
-            const btn = document.createElement('button');
-            btn.type = 'button'; btn.className = 'info-btn';
-            btn._holder = holder;
-            btn.innerHTML = '<i class="info-i">i</i> <span>Why this matters</span>';
-            btn.addEventListener('click', () => showInfo(title, holder.innerHTML));
-            n.dataset.info = '1';
-            n.replaceWith(btn);
-        });
-        // Wordy banners become one-line expandable tips (the banner itself is kept intact inside).
-        const TIPS = [['Returns and inflation', 'ⓘ About returns and inflation'], ['Payout frequency', 'ⓘ About payout frequency'], ['How the model funds each event', 'ⓘ How events are paid for']];
-        document.querySelectorAll('.question-step .verify-banner').forEach(b => {
-            if (b.dataset.tip || b.querySelector('[id]')) return; b.dataset.tip = '1';
-            const t = (b.textContent || '').trim();
-            let head = 'ⓘ Good to know';
-            TIPS.forEach(x => { if (t.indexOf(x[0]) === 0) head = x[1]; });
-            const d = document.createElement('details'); d.className = 'tipbox';
-            const sm = document.createElement('summary'); sm.textContent = head; d.appendChild(sm);
-            b.parentNode.insertBefore(d, b); const w = document.createElement('div'); w.appendChild(b); d.appendChild(w);
-            b.style.margin = '0'; b.style.border = '0'; b.style.background = 'transparent';
-        });
-    }
-
-    function initUi() {
-        // Number pads: decimals for money, plain digits for ages (returns can be negative, so they keep the full keypad).
-        document.querySelectorAll('input[type="number"]').forEach(i => {
-            if (/eturn|Volatil/i.test(i.id)) return;
-            i.setAttribute('inputmode', /Age|Year|Expectancy/i.test(i.id) ? 'numeric' : 'decimal');
-        });
-        initCollapsibles();
-        initInfoNotes();
-        document.addEventListener('click', e => {
-            const m = document.getElementById('toolMenu');
-            if (m && !m.hasAttribute('hidden') && !e.target.closest('#toolMenu') && !e.target.closest('#menuBtn')) closeMenu();
-        });
-        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
-        updateStepper(1);
-    }
-    initUi();
-
-    // ============================================================
-    // PERSONALIZE WITH AI
-    // The page never talks to an AI itself. It gives the person a
-    // prompt to paste into any AI assistant; the assistant interviews
-    // them and answers with one JSON block, which they paste back here.
-    // Nothing is applied until it has been previewed and ticked.
-    // ============================================================
-    const AI_FORMAT = 'quebec-retirement-profile';
-    const AI_FIELDS = [
-        { key: 'calcMode', type: 'enum', values: ['single', 'couple'], label: 'Planning for', help: '"single" = one person; "couple" = the person plus a spouse/partner' },
-        { key: 'livesAlone', type: 'enum', values: ['yes', 'no'], label: 'Lives alone (single only)', help: '"yes" if a single person lives alone (Quebec living-alone credit)' },
-        { key: 'currentAge', type: 'num', int: true, min: 18, max: 100, label: 'Your age', help: 'age today' },
-        { key: 'targetAge', type: 'num', int: true, min: 40, max: 80, label: 'Retirement age', help: 'age they plan to stop working' },
-        { key: 'alreadyRetired', type: 'bool', label: 'Already retired', help: 'true only if already retired' },
-        { key: 'spouseAge', type: 'num', int: true, min: 18, max: 100, label: 'Spouse age', help: 'couple only' },
-        { key: 'lifeExpectancy', type: 'num', int: true, min: 70, max: 110, label: 'Plan until age', help: 'age to plan to (90 if unsure)' },
-        { key: 'spendAmount', type: 'num', money: true, min: 0, max: 100000, label: 'Spending target', help: 'AFTER-TAX spending in today\'s dollars, per spendFrequency (a monthly figure for most people)' },
-        { key: 'spendFrequency', type: 'enum', values: ['monthly', 'weekly', 'yearly'], label: 'Spending frequency', help: '"monthly" unless they think in weekly or yearly amounts' },
-        { key: 'currentRrsp', type: 'num', money: true, min: 0, max: 1e9, label: 'RRSP / RRIF balance', help: 'total market value today' },
-        { key: 'contribRrsp', type: 'num', money: true, min: 0, max: 1e7, label: 'RRSP yearly contribution', help: 'dollars per year until retirement' },
-        { key: 'currentTfsa', type: 'num', money: true, min: 0, max: 1e9, label: 'TFSA balance', help: 'market value today' },
-        { key: 'contribTfsa', type: 'num', money: true, min: 0, max: 1e7, label: 'TFSA yearly contribution', help: 'dollars per year until retirement' },
-        { key: 'currentNonReg', type: 'num', money: true, min: 0, max: 1e9, label: 'Non-registered balance', help: 'taxable investment accounts, market value today' },
-        { key: 'contribNonReg', type: 'num', money: true, min: 0, max: 1e7, label: 'Non-registered yearly contribution', help: 'dollars per year until retirement' },
-        { key: 'nonRegCapitalGainsPct', type: 'num', min: 0, max: 100, label: 'Non-registered unrealized gain %', help: 'how much of the non-registered value is untaxed gain, as a percent (0-100); ask about cost base (ACB) if they know it' },
-        { key: 'nonRegYieldPct', type: 'num', min: 0, max: 10, label: 'Non-registered taxable income %', help: 'interest/dividends/distributions taxed each year, as % of the balance (about 2 if unsure)' },
-        { key: 'liraBalance', type: 'num', money: true, min: 0, max: 1e9, label: 'LIRA / LIF balance', help: 'locked-in account(s) from a former employer pension' },
-        { key: 'contribLira', type: 'num', money: true, min: 0, max: 1e7, label: 'LIRA yearly contribution', help: 'usually 0' },
-        { key: 'liraJurisdiction', type: 'enum', values: ['quebec', 'federal'], label: 'LIRA jurisdiction', help: '"quebec" if the former employer was Quebec-regulated; "federal" for federally regulated employers (banks, telecom, airlines, railways, interprovincial transport)' },
-        { key: 'fedDcBalance', type: 'num', money: true, min: 0, max: 1e9, label: 'Federal DC pension balance', help: 'balance in a defined-contribution pension from a FEDERALLY regulated employer (0 if none)' },
-        { key: 'contribFedDc', type: 'num', money: true, min: 0, max: 1e7, label: 'Federal DC yearly contribution', help: 'employee + employer dollars per year' },
-        { key: 'ftqBalance', type: 'num', money: true, min: 0, max: 1e9, label: 'FTQ / Fondaction balance', help: 'Fonds de solidarité FTQ or Fondaction holdings (0 if none)' },
-        { key: 'contribFtq', type: 'num', money: true, min: 0, max: 1e7, label: 'FTQ / Fondaction yearly contribution', help: 'dollars per year until retirement' },
-        { key: 'qppMonthlyAmt', type: 'num', money: true, min: 0, max: 4000, label: 'QPP monthly at 65', help: 'estimated monthly QPP if it starts at 65, from their Retraite Québec statement (about 900-1,400 for a typical career if unsure)' },
-        { key: 'qppStartAge', type: 'num', int: true, min: 60, max: 72, label: 'QPP start age', help: 'age they plan to start QPP (65 if unsure)' },
-        { key: 'oasStartAge', type: 'num', int: true, min: 65, max: 70, label: 'OAS start age', help: 'age they plan to start Old Age Security (65 if unsure)' },
-        { key: 'ownPensionAnnual', type: 'num', money: true, min: 0, max: 1e6, label: 'Own employer pension (yearly)', help: 'defined-BENEFIT pension (e.g. RREGOP, municipal, university, federal public service) in dollars per YEAR in today\'s dollars, from their statement; 0 if none' },
-        { key: 'ownPensionStartAge', type: 'num', int: true, min: 40, max: 80, label: 'Own pension start age', help: 'age the pension starts paying' },
-        { key: 'ownPensionIndexPct', type: 'num', min: 0, max: 100, label: 'Own pension indexation %', help: 'share of inflation the pension is indexed to, 0-100 (about 50 for RREGOP service since 2000)' },
-        { key: 'spouseQppMonthlyAmt', type: 'num', money: true, min: 0, max: 4000, label: 'Spouse QPP monthly at 65', help: 'couple only' },
-        { key: 'spouseQppStartAge', type: 'num', int: true, min: 60, max: 72, label: 'Spouse QPP start age', help: 'couple only' },
-        { key: 'spouseOasStartAge', type: 'num', int: true, min: 65, max: 70, label: 'Spouse OAS start age', help: 'couple only' },
-        { key: 'spouseRregopSalary', type: 'num', money: true, min: 0, max: 1e6, label: 'Spouse RREGOP best-5-year salary', help: 'couple only; spouse in Quebec public/parapublic sector, else 0' },
-        { key: 'spouseRetirementAge', type: 'num', int: true, min: 40, max: 80, label: 'Spouse retirement age', help: 'couple only' },
-        { key: 'spouseRregopStartYear', type: 'num', int: true, min: 1970, max: 2026, label: 'Spouse RREGOP service start year', help: 'couple only; calendar year they joined RREGOP' },
-        { key: 'spouseTfsa', type: 'num', money: true, min: 0, max: 1e9, label: 'Spouse TFSA balance', help: 'couple only' },
-        { key: 'spouseContribTfsa', type: 'num', money: true, min: 0, max: 1e7, label: 'Spouse TFSA yearly contribution', help: 'couple only' }
-    ];
-    let pendingAiImport = null;

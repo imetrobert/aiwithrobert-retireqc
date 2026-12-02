@@ -1,4 +1,4 @@
-[index.html lines 8100-8251; generated piece, edit index.html itself]
+[index.html lines 8140-8291; generated piece, edit index.html itself]
 
     // [pattern, replacement] — straight apostrophes in a pattern also match ’
     var P = [

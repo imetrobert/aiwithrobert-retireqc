@@ -12,7 +12,7 @@ Rebuilt automatically on every push (workflow "Chunks for free Claude").
 - part 2: lines 282-435 https://raw.githubusercontent.com/imetrobert/aiwithrobert-retireqc/main/docs/chunks/account.js.part2.txt
   showGate, showChecking, devState, closePanel, say, openPanel, render, name, openPlan, signOutDialog, finish, welcome, refreshMenu, hookMenu, unlocked, boot
 
-## index.html (805 KB, 8786 lines)
+## index.html (811 KB, 8826 lines)
 
 - part 1: lines 1-306 https://raw.githubusercontent.com/imetrobert/aiwithrobert-retireqc/main/docs/chunks/index.html.part1.txt
 - part 2: lines 307-593 https://raw.githubusercontent.com/imetrobert/aiwithrobert-retireqc/main/docs/chunks/index.html.part2.txt
@@ -44,24 +44,25 @@ Rebuilt automatically on every push (workflow "Chunks for free Claude").
   val, ttl, refreshCardSummary, refreshCollapsibleSummaries, updateReturnPresets, applyReturnPreset, markAllTouched, initCollapsibles, toggle, touch, setScheduleView, goToYear, heroIcon, fmtCompact, rowTotalBalance, balanceChartSvg, yearCardsHtml, has, tgt, pens, taxBill, need, spare, accLines, sumP, frm, det, whOf, whTag, put (+2 more)
 - part 18: lines 6039-6254 https://raw.githubusercontent.com/imetrobert/aiwithrobert-retireqc/main/docs/chunks/index.html.part18.txt
   evDet, stepH, withdrawChartSvg, startLine, retCalendarItems, add, retCalendarHtml, retCalendarIcs, esc, pad, incomeMixParts, life, sav, incomeMixHtml, leg
-- part 19: lines 6255-6529 https://raw.githubusercontent.com/imetrobert/aiwithrobert-retireqc/main/docs/chunks/index.html.part19.txt
-  askAiText, bal, askAiHtml, askAiCopy, done, estateCardHtml, row, planSummaryHtml, has, hsActive, hsAgeEff, hsNum, hsNetProceeds, hsCostDelta, hsMode, hsProfile, hsLoad, set, hsMoney, hsSummary, hsUi, hsCardNote, mcSetJudge, renderResultsUi, infl, sumRows, estate, endBal, perN, todayNote (+4 more)
-- part 20: lines 6530-6832 https://raw.githubusercontent.com/imetrobert/aiwithrobert-retireqc/main/docs/chunks/index.html.part20.txt
-  hhIsCouple, hhEsc, hhLabel, hhClone, hhPick, hhStrip, hhBlank, hhFromLegacy, hhEnsureSpouse, getProfileData, populateForm, hhOnMode, hhNameInput, hhUi, hhSwitch, hhCap, sav, hhShares, hhExpenseShare, hhMk, hhPlanProfiles, hhPlanFor, hhNeedSpouse, calculateRetirementPlan, hhCalculate, hhRunFixed, hhTaxSum, hhSplitPensions, seed, hhSetPis (+21 more)
-- part 21: lines 6833-7077 https://raw.githubusercontent.com/imetrobert/aiwithrobert-retireqc/main/docs/chunks/index.html.part21.txt
-  net, tax, stat, endTot, hhOptimizeSplit, hhRecommendSplit, hhPctClamp, hhOptimizeEvents, hhRecommendEvents, hhExpPctInput, fill, hhOpenSharedExp, hhChooseAges, expState, expMult, expFreqOf, expTotal, expClean, expShareMode, expSpend, expDefFreq, expSetAllFreq, expSetAll, expMoney, expLoad, expSync, expStop, buildExpSheet
-- part 22: lines 7078-7410 https://raw.githubusercontent.com/imetrobert/aiwithrobert-retireqc/main/docs/chunks/index.html.part22.txt
-  openExpenses, closeExp, expCancel, expToEvents, expAddRow, expRender, expUpdateTotal, expCommit, oiRange, oiClean, oiMoney, oiDeclared, oiTotal, oiSummary, oiLoad, oiUi, oiStop, buildOiSheet, openOtherIncome, closeOi, oiCancel, oiFill, oiRender, oiUpdateTotal, oiCommit, showInfo, closeInfo, initInfoNotes, txt, initUi
-- part 23: lines 7411-7746 https://raw.githubusercontent.com/imetrobert/aiwithrobert-retireqc/main/docs/chunks/index.html.part23.txt
-  buildAiPromptFr, buildAiPrompt, fallbackCopy, copyAiPrompt, done, aiFmt, aiCurrent, extractJsonObject, validateAiImport, loadAiFile, previewAiImport, applyAiImport, showAiCard, b64, unb64, cryptoOk, say, deriveKey, encryptJson, decryptFile, safeName, saveText, currentProfileWithResults, scope, label, esc, renderUnlocked
-- part 24: lines 7747-8069 https://raw.githubusercontent.com/imetrobert/aiwithrobert-retireqc/main/docs/chunks/index.html.part24.txt
-  addProfile, money, flatOf, ctx, sim, shortAge, metrics, lastsTxt, bestIdx, table, finish, note, unit, savedList, sideOf, lasts, est, spend, onePageHtml, infl, cleanup, applySize, set
-- part 25: lines 8070-8085 https://raw.githubusercontent.com/imetrobert/aiwithrobert-retireqc/main/docs/chunks/index.html.part25.txt
-- part 26: lines 8086-8099 https://raw.githubusercontent.com/imetrobert/aiwithrobert-retireqc/main/docs/chunks/index.html.part26.txt
-- part 27: lines 8100-8251 https://raw.githubusercontent.com/imetrobert/aiwithrobert-retireqc/main/docs/chunks/index.html.part27.txt
-- part 28: lines 8252-8434 https://raw.githubusercontent.com/imetrobert/aiwithrobert-retireqc/main/docs/chunks/index.html.part28.txt
-- part 29: lines 8435-8556 https://raw.githubusercontent.com/imetrobert/aiwithrobert-retireqc/main/docs/chunks/index.html.part29.txt
-- part 30: lines 8557-8786 https://raw.githubusercontent.com/imetrobert/aiwithrobert-retireqc/main/docs/chunks/index.html.part30.txt
+- part 19: lines 6255-6490 https://raw.githubusercontent.com/imetrobert/aiwithrobert-retireqc/main/docs/chunks/index.html.part19.txt
+  askAiText, bal, askAiHtml, askAiCopy, done, estateCardHtml, row, careCredit, careCardHtml, inc70, money, careCalc, planSummaryHtml, has, hsActive, hsAgeEff, hsNum, hsNetProceeds, hsCostDelta, hsMode, hsProfile, hsLoad, set, hsMoney, hsSummary, hsUi, hsCardNote, mcSetJudge, renderResultsUi, infl (+5 more)
+- part 20: lines 6491-6779 https://raw.githubusercontent.com/imetrobert/aiwithrobert-retireqc/main/docs/chunks/index.html.part20.txt
+  hhPctVal, hhSetPct, hhEnsureEventPct, hhShareEvents, hhIsCouple, hhEsc, hhLabel, hhClone, hhPick, hhStrip, hhBlank, hhFromLegacy, hhEnsureSpouse, getProfileData, populateForm, hhOnMode, hhNameInput, hhUi, hhSwitch, hhCap, sav, hhShares, hhExpenseShare, hhMk, hhPlanProfiles, hhPlanFor, hhNeedSpouse, calculateRetirementPlan, hhCalculate, hhRunFixed (+7 more)
+- part 21: lines 6780-7042 https://raw.githubusercontent.com/imetrobert/aiwithrobert-retireqc/main/docs/chunks/index.html.part21.txt
+  hhYearSnap, hhRollover, deadGov, hhSurvivorTable, row, hhSetRoll, hhRollBlock, hhSiblings, hhShowView, hhSetSplit, hhBal, hhRenderHouse, fmt, take, acc, gov, cell, need, net, tax, stat, endTot, hhOptimizeSplit, hhRecommendSplit, hhPctClamp, hhOptimizeEvents, hhRecommendEvents, hhExpPctInput, fill, hhOpenSharedExp (+1 more)
+- part 22: lines 7043-7313 https://raw.githubusercontent.com/imetrobert/aiwithrobert-retireqc/main/docs/chunks/index.html.part22.txt
+  expState, expMult, expFreqOf, expTotal, expClean, expShareMode, expSpend, expDefFreq, expSetAllFreq, expSetAll, expMoney, expLoad, expSync, expStop, buildExpSheet, openExpenses, closeExp, expCancel, expToEvents, expAddRow, expRender, expUpdateTotal, expCommit, oiRange, oiClean, oiMoney, oiDeclared, oiTotal, oiSummary, oiLoad (+8 more)
+- part 23: lines 7314-7616 https://raw.githubusercontent.com/imetrobert/aiwithrobert-retireqc/main/docs/chunks/index.html.part23.txt
+  oiUpdateTotal, oiCommit, showInfo, closeInfo, initInfoNotes, txt, initUi, buildAiPromptFr, buildAiPrompt, fallbackCopy, copyAiPrompt, done, aiFmt, aiCurrent, extractJsonObject, validateAiImport, loadAiFile, previewAiImport
+- part 24: lines 7617-7968 https://raw.githubusercontent.com/imetrobert/aiwithrobert-retireqc/main/docs/chunks/index.html.part24.txt
+  applyAiImport, showAiCard, b64, unb64, cryptoOk, say, deriveKey, encryptJson, decryptFile, safeName, saveText, currentProfileWithResults, scope, label, esc, renderUnlocked, addProfile, money, flatOf, ctx, sim, shortAge, metrics, lastsTxt, bestIdx, table, finish, note, unit, savedList
+- part 25: lines 7969-8125 https://raw.githubusercontent.com/imetrobert/aiwithrobert-retireqc/main/docs/chunks/index.html.part25.txt
+  sideOf, lasts, est, spend, onePageHtml, infl, cleanup, applySize, set
+- part 26: lines 8126-8139 https://raw.githubusercontent.com/imetrobert/aiwithrobert-retireqc/main/docs/chunks/index.html.part26.txt
+- part 27: lines 8140-8291 https://raw.githubusercontent.com/imetrobert/aiwithrobert-retireqc/main/docs/chunks/index.html.part27.txt
+- part 28: lines 8292-8474 https://raw.githubusercontent.com/imetrobert/aiwithrobert-retireqc/main/docs/chunks/index.html.part28.txt
+- part 29: lines 8475-8596 https://raw.githubusercontent.com/imetrobert/aiwithrobert-retireqc/main/docs/chunks/index.html.part29.txt
+- part 30: lines 8597-8826 https://raw.githubusercontent.com/imetrobert/aiwithrobert-retireqc/main/docs/chunks/index.html.part30.txt
   groupFr, numFr, norm, normHtml, trString, record, hasDirectText, onlyInline, translateAttrs, walk, run, restore, pruneChanged, startObserver, setLang, initial, boot, sync
 
 ## statements.js (33 KB, 547 lines)

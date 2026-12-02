@@ -1,4 +1,141 @@
-[index.html lines 7411-7746; generated piece, edit index.html itself]
+[index.html lines 7314-7616; generated piece, edit index.html itself]
+    function oiUpdateTotal() {
+        const t = oiTotal(oiDraft || {}, oiRange());
+        document.getElementById('oiTotal').textContent = oiMoney(t.total);
+        document.getElementById('oiErr').hidden = true;
+    }
+    function oiCommit() {
+        const r = oiRange(), list = oiClean(oiDraft);
+        if (!r || !oiTotal(list, r).years) { document.getElementById('oiErr').hidden = false; return; }
+        OI = { on: true, list: list };
+        oiDraft = null; closeOi(); oiUi();
+        try { saveProfileProgress(); showSaveBadge('Saved for this scenario'); } catch (e) { /* ignore */ }
+    }
+
+    function showInfo(title, html) {
+        let sh = document.getElementById('infoSheet');
+        if (!sh) {
+            sh = document.createElement('div'); sh.id = 'infoSheet';
+            sh.innerHTML = '<div class="bd" onclick="closeInfo()"></div><div class="sh" role="dialog" aria-modal="true"><h3></h3><div class="tx"></div><button type="button" class="x secondary" onclick="closeInfo()"><span>Got it</span></button></div>';
+            document.body.appendChild(sh);
+        }
+        let ttl = title || 'More info';
+        if (window.QCRP_I18N && QCRP_I18N.lang === 'fr') {
+            const a = QCRP_I18N.tr(ttl);
+            if (a !== ttl) ttl = a; else { const b = QCRP_I18N.tr(ttl + ':'); if (b !== ttl + ':') ttl = b.replace(/[\s\u00a0]*:+$/, ''); }
+        }
+        sh.querySelector('h3').textContent = ttl;
+        sh.querySelector('.tx').innerHTML = html;
+        sh.classList.add('open');
+        if (window.QCRP_I18N && QCRP_I18N.refresh) QCRP_I18N.refresh();
+    }
+    function closeInfo() { const sh = document.getElementById('infoSheet'); if (sh) sh.classList.remove('open'); }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeInfo(); closeExp(); } });
+    function initInfoNotes() {
+        document.querySelectorAll('.note-text').forEach(n => {
+            if (n.id || n.dataset.info || n.closest('#infoSheet')) return;
+            const txt = (n.textContent || '').trim();
+            if (txt.length <= 90) return;
+            let title = 'More info', prev = n.previousElementSibling;
+            for (let i = 0; i < 6 && prev; i++, prev = prev.previousElementSibling) {
+                if (prev.tagName === 'LABEL') { title = prev.textContent.trim().replace(/:+$/, ''); break; }
+            }
+            // Two notes in a row share one button: the second is added to the first one's pop-up.
+            const prevBtn = n.previousElementSibling;
+            if (prevBtn && prevBtn.classList.contains('info-btn') && prevBtn._holder) {
+                prevBtn._holder.insertAdjacentHTML('beforeend', '<p>' + n.innerHTML + '</p>');
+                n.dataset.info = '1'; n.remove(); return;
+            }
+            const holder = document.createElement('div');
+            holder.innerHTML = '<p>' + n.innerHTML + '</p>';
+            const btn = document.createElement('button');
+            btn.type = 'button'; btn.className = 'info-btn';
+            btn._holder = holder;
+            btn.innerHTML = '<i class="info-i">i</i> <span>Why this matters</span>';
+            btn.addEventListener('click', () => showInfo(title, holder.innerHTML));
+            n.dataset.info = '1';
+            n.replaceWith(btn);
+        });
+        // Wordy banners become one-line expandable tips (the banner itself is kept intact inside).
+        const TIPS = [['Returns and inflation', 'ⓘ About returns and inflation'], ['Payout frequency', 'ⓘ About payout frequency'], ['How the model funds each event', 'ⓘ How events are paid for']];
+        document.querySelectorAll('.question-step .verify-banner').forEach(b => {
+            if (b.dataset.tip || b.querySelector('[id]')) return; b.dataset.tip = '1';
+            const t = (b.textContent || '').trim();
+            let head = 'ⓘ Good to know';
+            TIPS.forEach(x => { if (t.indexOf(x[0]) === 0) head = x[1]; });
+            const d = document.createElement('details'); d.className = 'tipbox';
+            const sm = document.createElement('summary'); sm.textContent = head; d.appendChild(sm);
+            b.parentNode.insertBefore(d, b); const w = document.createElement('div'); w.appendChild(b); d.appendChild(w);
+            b.style.margin = '0'; b.style.border = '0'; b.style.background = 'transparent';
+        });
+    }
+
+    function initUi() {
+        // Number pads: decimals for money, plain digits for ages (returns can be negative, so they keep the full keypad).
+        document.querySelectorAll('input[type="number"]').forEach(i => {
+            if (/eturn|Volatil/i.test(i.id)) return;
+            i.setAttribute('inputmode', /Age|Year|Expectancy/i.test(i.id) ? 'numeric' : 'decimal');
+        });
+        initCollapsibles();
+        initInfoNotes();
+        document.addEventListener('click', e => {
+            const m = document.getElementById('toolMenu');
+            if (m && !m.hasAttribute('hidden') && !e.target.closest('#toolMenu') && !e.target.closest('#menuBtn')) closeMenu();
+        });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+        updateStepper(1);
+    }
+    initUi();
+
+    // ============================================================
+    // PERSONALIZE WITH AI
+    // The page never talks to an AI itself. It gives the person a
+    // prompt to paste into any AI assistant; the assistant interviews
+    // them and answers with one JSON block, which they paste back here.
+    // Nothing is applied until it has been previewed and ticked.
+    // ============================================================
+    const AI_FORMAT = 'quebec-retirement-profile';
+    const AI_FIELDS = [
+        { key: 'calcMode', type: 'enum', values: ['single', 'couple'], label: 'Planning for', help: '"single" = one person; "couple" = the person plus a spouse/partner' },
+        { key: 'livesAlone', type: 'enum', values: ['yes', 'no'], label: 'Lives alone (single only)', help: '"yes" if a single person lives alone (Quebec living-alone credit)' },
+        { key: 'currentAge', type: 'num', int: true, min: 18, max: 100, label: 'Your age', help: 'age today' },
+        { key: 'targetAge', type: 'num', int: true, min: 40, max: 80, label: 'Retirement age', help: 'age they plan to stop working' },
+        { key: 'alreadyRetired', type: 'bool', label: 'Already retired', help: 'true only if already retired' },
+        { key: 'spouseAge', type: 'num', int: true, min: 18, max: 100, label: 'Spouse age', help: 'couple only' },
+        { key: 'lifeExpectancy', type: 'num', int: true, min: 70, max: 110, label: 'Plan until age', help: 'age to plan to (90 if unsure)' },
+        { key: 'spendAmount', type: 'num', money: true, min: 0, max: 100000, label: 'Spending target', help: 'AFTER-TAX spending in today\'s dollars, per spendFrequency (a monthly figure for most people)' },
+        { key: 'spendFrequency', type: 'enum', values: ['monthly', 'weekly', 'yearly'], label: 'Spending frequency', help: '"monthly" unless they think in weekly or yearly amounts' },
+        { key: 'currentRrsp', type: 'num', money: true, min: 0, max: 1e9, label: 'RRSP / RRIF balance', help: 'total market value today' },
+        { key: 'contribRrsp', type: 'num', money: true, min: 0, max: 1e7, label: 'RRSP yearly contribution', help: 'dollars per year until retirement' },
+        { key: 'currentTfsa', type: 'num', money: true, min: 0, max: 1e9, label: 'TFSA balance', help: 'market value today' },
+        { key: 'contribTfsa', type: 'num', money: true, min: 0, max: 1e7, label: 'TFSA yearly contribution', help: 'dollars per year until retirement' },
+        { key: 'currentNonReg', type: 'num', money: true, min: 0, max: 1e9, label: 'Non-registered balance', help: 'taxable investment accounts, market value today' },
+        { key: 'contribNonReg', type: 'num', money: true, min: 0, max: 1e7, label: 'Non-registered yearly contribution', help: 'dollars per year until retirement' },
+        { key: 'nonRegCapitalGainsPct', type: 'num', min: 0, max: 100, label: 'Non-registered unrealized gain %', help: 'how much of the non-registered value is untaxed gain, as a percent (0-100); ask about cost base (ACB) if they know it' },
+        { key: 'nonRegYieldPct', type: 'num', min: 0, max: 10, label: 'Non-registered taxable income %', help: 'interest/dividends/distributions taxed each year, as % of the balance (about 2 if unsure)' },
+        { key: 'liraBalance', type: 'num', money: true, min: 0, max: 1e9, label: 'LIRA / LIF balance', help: 'locked-in account(s) from a former employer pension' },
+        { key: 'contribLira', type: 'num', money: true, min: 0, max: 1e7, label: 'LIRA yearly contribution', help: 'usually 0' },
+        { key: 'liraJurisdiction', type: 'enum', values: ['quebec', 'federal'], label: 'LIRA jurisdiction', help: '"quebec" if the former employer was Quebec-regulated; "federal" for federally regulated employers (banks, telecom, airlines, railways, interprovincial transport)' },
+        { key: 'fedDcBalance', type: 'num', money: true, min: 0, max: 1e9, label: 'Federal DC pension balance', help: 'balance in a defined-contribution pension from a FEDERALLY regulated employer (0 if none)' },
+        { key: 'contribFedDc', type: 'num', money: true, min: 0, max: 1e7, label: 'Federal DC yearly contribution', help: 'employee + employer dollars per year' },
+        { key: 'ftqBalance', type: 'num', money: true, min: 0, max: 1e9, label: 'FTQ / Fondaction balance', help: 'Fonds de solidarité FTQ or Fondaction holdings (0 if none)' },
+        { key: 'contribFtq', type: 'num', money: true, min: 0, max: 1e7, label: 'FTQ / Fondaction yearly contribution', help: 'dollars per year until retirement' },
+        { key: 'qppMonthlyAmt', type: 'num', money: true, min: 0, max: 4000, label: 'QPP monthly at 65', help: 'estimated monthly QPP if it starts at 65, from their Retraite Québec statement (about 900-1,400 for a typical career if unsure)' },
+        { key: 'qppStartAge', type: 'num', int: true, min: 60, max: 72, label: 'QPP start age', help: 'age they plan to start QPP (65 if unsure)' },
+        { key: 'oasStartAge', type: 'num', int: true, min: 65, max: 70, label: 'OAS start age', help: 'age they plan to start Old Age Security (65 if unsure)' },
+        { key: 'ownPensionAnnual', type: 'num', money: true, min: 0, max: 1e6, label: 'Own employer pension (yearly)', help: 'defined-BENEFIT pension (e.g. RREGOP, municipal, university, federal public service) in dollars per YEAR in today\'s dollars, from their statement; 0 if none' },
+        { key: 'ownPensionStartAge', type: 'num', int: true, min: 40, max: 80, label: 'Own pension start age', help: 'age the pension starts paying' },
+        { key: 'ownPensionIndexPct', type: 'num', min: 0, max: 100, label: 'Own pension indexation %', help: 'share of inflation the pension is indexed to, 0-100 (about 50 for RREGOP service since 2000)' },
+        { key: 'spouseQppMonthlyAmt', type: 'num', money: true, min: 0, max: 4000, label: 'Spouse QPP monthly at 65', help: 'couple only' },
+        { key: 'spouseQppStartAge', type: 'num', int: true, min: 60, max: 72, label: 'Spouse QPP start age', help: 'couple only' },
+        { key: 'spouseOasStartAge', type: 'num', int: true, min: 65, max: 70, label: 'Spouse OAS start age', help: 'couple only' },
+        { key: 'spouseRregopSalary', type: 'num', money: true, min: 0, max: 1e6, label: 'Spouse RREGOP best-5-year salary', help: 'couple only; spouse in Quebec public/parapublic sector, else 0' },
+        { key: 'spouseRetirementAge', type: 'num', int: true, min: 40, max: 80, label: 'Spouse retirement age', help: 'couple only' },
+        { key: 'spouseRregopStartYear', type: 'num', int: true, min: 1970, max: 2026, label: 'Spouse RREGOP service start year', help: 'couple only; calendar year they joined RREGOP' },
+        { key: 'spouseTfsa', type: 'num', money: true, min: 0, max: 1e9, label: 'Spouse TFSA balance', help: 'couple only' },
+        { key: 'spouseContribTfsa', type: 'num', money: true, min: 0, max: 1e7, label: 'Spouse TFSA yearly contribution', help: 'couple only' }
+    ];
+    let pendingAiImport = null;
 
     function buildAiPromptFr() {
         const fr = (window.QCRP_I18N && QCRP_I18N.aiFr) || {};
@@ -164,174 +301,4 @@
         box.innerHTML = h;
         pendingAiImport = check.values;
         btn.hidden = false;
-    }
-    function applyAiImport() {
-        if (!pendingAiImport) { previewAiImport(); return; }
-        const box = document.getElementById('aiImportPreview');
-        const applied = [], skipped = [];
-        const ticks = {};
-        document.querySelectorAll('#aiImportPreview .aiTick').forEach(t => { ticks[t.dataset.key] = t.checked; });
-        AI_FIELDS.forEach(f => {   // calcMode is first in the list, so the spouse sections open before their fields are set
-            if (!(f.key in pendingAiImport) || !ticks[f.key]) return;
-            const el = document.getElementById(f.key);
-            if (!el) return;
-            if (EXP.on && (f.key === 'spendAmount' || f.key === 'spendFrequency')) { skipped.push(f.label); return; }
-            const v = pendingAiImport[f.key];
-            if (f.type === 'bool') el.checked = v; else el.value = v;
-            if (f.type !== 'bool' && String(el.value) !== String(v)) { skipped.push(f.label); return; }
-            el.dispatchEvent(new Event('input', { bubbles: true }));
-            el.dispatchEvent(new Event('change', { bubbles: true }));
-            applied.push(f.label);
-        });
-        refreshCollapsibleSummaries();
-        pendingAiImport = null;
-        document.getElementById('aiApplyBtn').hidden = true;
-        document.getElementById('aiImportJson').value = '';
-        box.innerHTML = applied.length
-            ? '<div class="ai-msg good">✓ Applied ' + applied.length + ' value' + (applied.length === 1 ? '' : 's') + '. Review them in step 2, adjust anything that\'s off, then calculate.' + (skipped.length ? ' Couldn\'t set: ' + escHtml(skipped.join(', ')) + '.' : '') + '</div>'
-            : '<div class="ai-msg bad">Nothing was ticked, so nothing changed.</div>';
-        showSaveBadge('✓ Personalized — review step 2');
-    }
-
-    function showAiCard() {
-        showStep(1);
-        const sc = document.getElementById('aiShortcut'); if (sc) sc.open = true;
-        setTimeout(function () { const c = document.getElementById('aiPersonalizeCard'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80);
-    }
-
-// ============================================================
-// ENCRYPTED CLIENT FILES
-// A profile (or all saved profiles) is encrypted in this browser with a
-// passphrase, using AES-256-GCM and a key derived with PBKDF2 (600,000
-// rounds of SHA-256). The passphrase is never stored or sent anywhere.
-// The resulting .qcrp file can be emailed, stored in a drive or kept on a
-// phone: without the passphrase it is unreadable, and we cannot recover it.
-// ============================================================
-(function () {
-    'use strict';
-    var FILE_FORMAT = 'qcrp-encrypted', BUNDLE_FORMAT = 'qcrp-bundle', KDF_ITER = 600000;
-    var AAD = new TextEncoder().encode('qcrp-encrypted:1');
-    var unlocked = null; // profiles read from the last opened file
-
-    function $(id) { return document.getElementById(id); }
-    function b64(buf) {
-        var u = new Uint8Array(buf), s = '';
-        for (var i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
-        return btoa(s);
-    }
-    function unb64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
-    function cryptoOk() { return !!(window.crypto && crypto.subtle && window.isSecureContext !== false); }
-    function say(id, msg, cls) {
-        var el = $(id); if (!el) return;
-        el.className = 'ai-msg' + (cls ? ' ' + cls : '');
-        el.textContent = msg;
-    }
-    function deriveKey(pass, salt, iter) {
-        return crypto.subtle.importKey('raw', new TextEncoder().encode(pass.normalize('NFKC')), 'PBKDF2', false, ['deriveKey'])
-            .then(function (base) {
-                return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: iter, hash: 'SHA-256' }, base,
-                    { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
-            });
-    }
-    function encryptJson(obj, pass) {
-        var salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
-        return deriveKey(pass, salt, KDF_ITER).then(function (key) {
-            return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv, additionalData: AAD }, key, new TextEncoder().encode(JSON.stringify(obj)));
-        }).then(function (ct) {
-            return { format: FILE_FORMAT, version: 1, cipher: 'AES-256-GCM', kdf: 'PBKDF2-SHA256', iterations: KDF_ITER,
-                     salt: b64(salt), iv: b64(iv), data: b64(ct) };
-        });
-    }
-    function decryptFile(file, pass) {
-        if (!file || file.format !== FILE_FORMAT || file.version !== 1 || !file.salt || !file.iv || !file.data) return Promise.reject(new Error('format'));
-        var iter = Math.min(Math.max(parseInt(file.iterations, 10) || KDF_ITER, 100000), 5000000);
-        return deriveKey(pass, unb64(file.salt), iter).then(function (key) {
-            return crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(file.iv), additionalData: AAD }, key, unb64(file.data));
-        }).then(function (pt) { return JSON.parse(new TextDecoder().decode(pt)); });
-    }
-    function safeName(s) {
-        return (s || 'client').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'client';
-    }
-    function saveText(name, text) {
-        var blob = new Blob([text], { type: 'application/octet-stream' });
-        var file = null;
-        try { file = new File([blob], name, { type: 'application/octet-stream' }); } catch (e) { /* older browsers */ }
-        var url = URL.createObjectURL(blob), a = document.createElement('a');
-        a.href = url; a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a);
-        setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-        return file;
-    }
-
-    // ---- export ----
-    function currentProfileWithResults() {
-        var p = getProfileData();
-        p.results = resultsSummary();
-        return p;
-    }
-    window.vaultExport = function () {
-        if (!cryptoOk()) { say('vaultExportMsg', 'This browser cannot encrypt here. Open the page over https (or from a normal browser) and try again.', 'bad'); return; }
-        var scope = ($('vaultScope') || {}).value || 'current';
-        var label = ($('vaultLabel').value || '').trim();
-        var p1 = $('vaultPass').value, p2 = $('vaultPass2').value;
-        if (p1.length < 10) { say('vaultExportMsg', 'Choose a passphrase of at least 10 characters (a few words works well).', 'bad'); return; }
-        if (p1 !== p2) { say('vaultExportMsg', 'The two passphrases do not match.', 'bad'); return; }
-        var profiles;
-        if (scope === 'all') {
-            var all = getAllProfiles();
-            profiles = Object.keys(all).map(function (k) { return all[k]; });
-            if (!profiles.length) { say('vaultExportMsg', 'No saved profiles to export yet. Save one first.', 'bad'); return; }
-        } else {
-            profiles = [currentProfileWithResults()];
-        }
-        var payload = { format: BUNDLE_FORMAT, version: 1, label: label, createdAt: new Date().toISOString(), profiles: profiles };
-        say('vaultExportMsg', 'Encrypting…', '');
-        encryptJson(payload, p1).then(function (enc) {
-            var name = safeName(label || (profiles.length === 1 && profiles[0].name) || 'profiles') + '-' + new Date().toISOString().slice(0, 10) + '.qcrp';
-            saveText(name, JSON.stringify(enc));
-            $('vaultPass').value = ''; $('vaultPass2').value = '';
-            say('vaultExportMsg', '✓ File created: ' + name + ' (' + profiles.length + ' profile' + (profiles.length === 1 ? '' : 's') + '). Keep the passphrase somewhere safe — it cannot be recovered.', 'good');
-            showSaveBadge('Encrypted file created!');
-        }).catch(function () { say('vaultExportMsg', 'Encryption failed in this browser.', 'bad'); });
-    };
-
-    // ---- import ----
-    window.vaultOpen = function () {
-        var f = $('vaultFile').files && $('vaultFile').files[0];
-        var pass = $('vaultOpenPass').value;
-        if (!f) { say('vaultOpenMsg', 'Choose a .qcrp file first.', 'bad'); return; }
-        if (!pass) { say('vaultOpenMsg', 'Enter the passphrase for this file.', 'bad'); return; }
-        if (!cryptoOk()) { say('vaultOpenMsg', 'This browser cannot decrypt here. Open the page over https (or from a normal browser) and try again.', 'bad'); return; }
-        say('vaultOpenMsg', 'Unlocking…', '');
-        f.text().then(function (txt) {
-            var file; try { file = JSON.parse(txt); } catch (e) { throw new Error('format'); }
-            return decryptFile(file, pass);
-        }).then(function (payload) {
-            if (!payload || payload.format !== BUNDLE_FORMAT || !Array.isArray(payload.profiles) || !payload.profiles.length) throw new Error('format');
-            unlocked = payload.profiles.filter(function (p) { return p && typeof p === 'object' && p.id; });
-            if (!unlocked.length) throw new Error('format');
-            $('vaultOpenPass').value = '';
-            renderUnlocked(payload);
-            say('vaultOpenMsg', '✓ Unlocked' + (payload.label ? ': ' + payload.label : '') + '.', 'good');
-        }).catch(function (e) {
-            unlocked = null; $('vaultList').innerHTML = '';
-            say('vaultOpenMsg', e && e.message === 'format' ? 'That is not a valid encrypted client file.' : 'Wrong passphrase, or the file was changed or damaged.', 'bad');
-        });
-    };
-    function esc(s) { return escHtml(s == null ? '' : s); }
-    function renderUnlocked(payload) {
-        var h = '<div class="ai-table">';
-        unlocked.forEach(function (p, i) {
-            var title = p.name ? esc(p.name) : 'Unnamed scenario';
-            var kind = p.calcMode === 'couple' ? 'Joint Profile (You + Spouse)' : 'Individual Profile';
-            h += '<div class="ai-row" style="display:block">' +
-                '<strong>' + title + '</strong><br><small>' + kind + ' | Net spend: $' + esc(p.spendAmount) + '/' + freqShort(p.spendFrequency) +
-                ' | Retire age: ' + esc(p.targetAge) + (p.results ? ' | ' + esc(resultsLine(p.results)) : '') + '</small><br>' +
-                '<span style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">' +
-                '<button type="button" style="padding:6px 12px; font-size:12px;" data-vault="load" data-i="' + i + '">Open in the form</button>' +
-                '<button type="button" class="secondary" style="padding:6px 12px; font-size:12px;" data-vault="add" data-i="' + i + '">Add to my saved profiles</button>' +
-                '</span></div>';
-        });
-        h += '</div>';
-        if (unlocked.length > 1) h += '<button type="button" class="secondary" style="margin-top:8px" data-vault="addall">Add all to my saved profiles</button>';
-        $('vaultList').innerHTML = h;
     }
