@@ -1,4 +1,81 @@
-[index.html lines 4769-5110; generated piece, edit index.html itself]
+[index.html lines 4731-5073; generated piece, edit index.html itself]
+
+            // Gap-fill: after tax, spending may still fall short of the target.
+            // The gap is filled from the non-registered account (grossed up for
+            // the tax its own gains create) and/or the TFSA, in the order chosen
+            // by p.taxFundingOrder. Non-registered money is only ever drawn up to
+            // what is actually left in the account this year (balance minus what
+            // the regular waterfall and any life event already took).
+            // Purposes only: how much of the non-registered top-ups were to close the after-tax gap vs to refill the TFSA.
+            let tuPurpose = 'gap';
+            let nonRegGapExtra = 0, nonRegRefillExtra = 0;
+            const topUpFromNonReg = (gapNet, maxExtraTaxable) => {
+                let avail = Math.max(0, simNonReg - (nonRegDraw - eventNonRegDraw));
+                if (maxExtraTaxable !== undefined && isFinite(maxExtraTaxable)) avail = Math.min(avail, maxExtraTaxable / Math.max(cgRatio, 1e-9));
+                if (gapNet <= 1 || avail <= 0) return;
+                // Solve exactly (bisection against the real tax engine) for the extra
+                // non-registered withdrawal whose AFTER-TAX proceeds cover the gap.
+                const baseNet = netCashFromTaxableSources;
+                const evalExtra = (extra) => {
+                    const nd = nonRegDraw + extra;
+                    const std = rrspDraw + rlifUnlockedDraw + liraDraw + nd * cgRatio + ftqDraw + totalPublicPens + nonRegYieldIncome;
+                    const tc = taxAndClawback(std);
+                    const cash = rrspDraw + rlifUnlockedDraw + liraDraw + nd + ftqDraw + totalPublicPens + gisIncY;
+                    return { nd, std, tc, net: (cash - tc.tax.totalTax) - tc.clawback };
+                };
+                let extra;
+                if (evalExtra(avail).net - baseNet < gapNet) {
+                    extra = avail; // even everything left can't close the gap
+                } else {
+                    let lo = 0, hi = avail;
+                    for (let iter = 0; iter < 60; iter++) {
+                        const mid = (lo + hi) / 2;
+                        if (evalExtra(mid).net - baseNet < gapNet) lo = mid; else hi = mid;
+                    }
+                    extra = hi;
+                }
+                if (extra > 0) {
+                    const r = evalExtra(extra);
+                    if (tuPurpose === 'refill') nonRegRefillExtra += r.nd - nonRegDraw; else nonRegGapExtra += r.nd - nonRegDraw;
+                    nonRegDraw = r.nd;
+                    taxableNonRegGenerated = nonRegDraw * cgRatio;
+                    standardTaxable = r.std;
+                    tcResult = r.tc;
+                    taxResult = tcResult.tax;
+                    taxPaid = taxResult.totalTax;
+                    yearClawback = tcResult.clawback;
+                    oasIncNet = oasIncGross - yearClawback;
+                    totalCashReceived = rrspDraw + rlifUnlockedDraw + liraDraw + nonRegDraw + ftqDraw + totalPublicPens + gisIncY;
+                    netCashFromTaxableSources = (totalCashReceived - taxPaid) - yearClawback;
+                }
+            };
+            let regularTfsaDraw = 0;
+            if (p.taxFundingOrder === 'tfsa') {
+                regularTfsaDraw = Math.min(simTfsa, remainingNeed);
+                topUpFromNonReg(Math.max(0, remainingNeed - regularTfsaDraw));
+            } else {
+                topUpFromNonReg(remainingNeed);
+                remainingNeed = Math.max(0, combinedTargetThisYear - netCashFromTaxableSources - eventTfsaDraw);
+                regularTfsaDraw = Math.min(simTfsa, remainingNeed);
+            }
+            let tfsaDraw = regularTfsaDraw + eventTfsaDraw;
+
+            // ---- Fill the TFSA to its limit (optional) ----------------------------------
+            // Only after spending is fully funded and without touching the TFSA this year.
+            // Source: sell non-registered holdings (their current gain share is taxed),
+            // and/or withdraw extra RRSP/RLIF/LIF money (fully taxable). Each is solved
+            // exactly so the AFTER-TAX proceeds equal the room; the surplus is then put
+            // into the TFSA by the normal surplus logic below.
+            let refillR = 0, refillU = 0, refillL = 0; // purposes only: extra registered money drawn to refill the TFSA
+            const topUpFromRegistered = (gapNet, maxExtraTaxable) => {
+                if (gapNet <= 1) return;
+                const aR = Math.max(0, simRrsp - rrspDraw);
+                const aU = Math.max(0, simRlifUnlocked - rlifUnlockedDraw);
+                const aL = Math.max(0, liraCap - liraDraw);
+                let avail = aR + aU + aL;
+                if (maxExtraTaxable !== undefined && isFinite(maxExtraTaxable)) avail = Math.min(avail, maxExtraTaxable);
+                if (avail <= 0) return;
+                const baseNet = netCashFromTaxableSources;
                 const evalG = (g) => {
                     const std = standardTaxable + g;
                     const tc = taxAndClawback(std);
@@ -265,79 +342,3 @@
         let summaryLongevityHtml = '';
         const annualTargetSpend = getAnnualNetNeed(p);
         const shortfallRow = finalRun.scheduleRows.find(r => r.age <= p.lifeExpectancy && r.actualNetTakeHome < ((r.targetSpend ?? annualTargetSpend) + (r.eventTotalThisYear || 0)) * 0.98);
-
-        if (shortfallRow) {
-            deficitAlertHtml = `
-                <div class="deficit-alert-badge">
-                    ⚠️ <strong>Deficit Warning:</strong> You cannot fully maintain your target net spending of $${annualTargetSpend.toLocaleString()}/yr${inflationOnForSummary ? " (today's dollars, rising with inflation)" : ''} up until your life expectancy of age ${p.lifeExpectancy}. A cash shortfall begins at <strong>age ${shortfallRow.age}</strong> (net take-home drops to $${Math.round(shortfallRow.actualNetTakeHome).toLocaleString()}/yr). Consider increasing your retirement savings, lowering monthly spend targets, or adjusting your retirement age.
-                </div>
-            `;
-            summaryLongevityHtml = `<p>⚠️ <span class="alert-highlight">Will your money last?</span> Not fully. Your portfolio starts running short around <strong>age ${shortfallRow.age}</strong> and does not fully sustain your target spend through life expectancy.</p>`;
-        } else {
-            deficitAlertHtml = `
-                <div class="optimizer-badge" style="background:#ecfdf5; border-color:#a7f3d0; color:#065f46;">
-                    ✅ <strong>Will your money last?</strong> Yes. Your portfolio covers your full target spending right up to your life expectancy goal of age ${p.lifeExpectancy} without running a deficit.
-                </div>
-            `;
-            summaryLongevityHtml = `<p>🎉 <span class="highlight">Will your money last?</span> Yes. No year in your plan runs short: your portfolio covers your target spending all the way to <strong>age ${p.lifeExpectancy}</strong>.</p>`;
-        }
-        document.getElementById('deficitReportBanner').innerHTML = deficitAlertHtml;
-
-        let mcBanner = '';
-        let mcResult = null;
-        const mcFinals = [];
-        if (p.returnModel === 'montecarlo') {
-            mcResult = withRepeatableRandom(p.mcRepeatable, () => runMonteCarlo(p, chosenQppAge, chosenOasAge, taxRules, 300, mcFinals));
-            if (lastAuditMeta) lastAuditMeta.monteCarlo = mcResult;
-            mcBanner = `
-                <div class="mc-badge">
-                    🎲 <strong>Monte Carlo Result (${mcResult.trials} independent simulated retirements):</strong>
-                    Your plan met its spending target with money left over in
-                    <span class="${mcResult.successRate >= 0.8 ? 'highlight' : 'alert-highlight'}">${(mcResult.successRate * 100).toFixed(0)}% of simulated outcomes</span>.
-                    ${mcResult.medianDepletionAge !== null ? `In the trials that ran out, the median depletion age was <strong>${mcResult.medianDepletionAge}</strong>.` : ''}
-                    Ending portfolio value ranged from <strong>$${Math.round(mcResult.p10Portfolio).toLocaleString()}</strong> (10th percentile) to
-                    <strong>$${Math.round(mcResult.p90Portfolio).toLocaleString()}</strong> (90th percentile), with a median of
-                    <strong>$${Math.round(mcResult.p50Portfolio).toLocaleString()}</strong>.
-                    The single-path table below is just one illustrative trial, not a forecast.
-                    <br><span style="font-size:12px; color:#475569;">Volatility used: <strong>${p.mcVolatility}%</strong> a year — ${p.mcVolSource === 'portfolio' && portfolioStats ? 'locked to your portfolio\'s own measured history (' + (p.mcVolBasis === 'long' ? 'longest available' : 'last 5 years') + ')' : 'a number you entered'}.${p.mcRepeatable ? ' Repeatable: the same random draws every run.' : ''}</span>
-                </div>
-            `;
-        }
-        document.getElementById('mcReportBanner').innerHTML = mcBanner;
-        { const rb = document.getElementById('mcRunBanner'); if (rb) rb.innerHTML = mcResult ? mcRunBannerHtml(p, finalRun, mcResult, mcFinals) : ''; }
-        syncSavedResults();
-
-        const showRlifCols = !!p.rlifUnlockEnabled;
-        const showPensionCol = finalRun.scheduleRows.some(r => (r.pensionInc || 0) > 0);
-        const showOtherCol = finalRun.scheduleRows.some(r => (r.otherInc || 0) > 0);
-        const showGisCol = finalRun.scheduleRows.some(r => (r.gisInc || 0) > 0);
-        let schedHtml = `
-            <table class="sched-table">
-                <tr>
-                    <th class="col-neutral">Age</th>
-                    <th class="col-total">Monthly Spend 📈</th>
-                    <th class="col-neutral">Post Ret Rate</th>
-                    <th class="col-income">RRSP Draw</th>
-                    <th class="col-balance">RRSP Bal</th>
-                    ${showRlifCols ? '<th class="col-special">RLIF Transfer</th><th class="col-income">Unlk. RRIF Draw</th><th class="col-balance">Unlk. RRIF Bal</th>' : ''}
-                    <th class="col-income">LIRA/LIF Draw</th>
-                    <th class="col-balance">LIRA/LIF Bal</th>
-                    <th class="col-income">Non-Reg Draw</th>
-                    <th class="col-balance">Non-Reg Bal</th>
-                    <th class="col-income">FTQ Draw</th>
-                    <th class="col-balance">FTQ Bal</th>
-                    <th class="col-income">TFSA Draw</th>
-                    <th class="col-balance">TFSA Bal</th>
-                    <th class="col-special">→ TFSA 📥</th>
-                    <th class="col-income">QPP</th>
-                    <th class="col-income">OAS (gross)</th>
-                    ${showPensionCol ? '<th class="col-income">Employer Pension</th>' : ''}
-                    ${showOtherCol ? '<th class="col-income">Other income</th>' : ''}
-                    ${showGisCol ? '<th class="col-income">GIS (tax-free)</th>' : ''}
-                    <th class="col-tax">OAS Clawback</th>
-                    <th class="col-tax">Est. Tax</th>
-                    <th class="col-tax">Withholding 🔶</th>
-                    <th class="col-special">Reinvested</th>
-                    <th class="col-total">Net Spend</th>
-                </tr>
-        `;
