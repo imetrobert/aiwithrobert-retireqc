@@ -156,6 +156,8 @@ En dessous :
 
 - **L’évolution de votre épargne.** Un graphique de tous les comptes ensemble.
 - **Quoi faire chaque année.** Le plan année par année, en cartes simples ou en tableau détaillé.
+- **Dates clés, sources de revenu, Demander à une IA et succession.** Vos âges importants (avec un fichier de calendrier à télécharger), la part du revenu versée à vie par rapport à celle tirée de l’épargne, un résumé arrondi à coller dans un robot conversationnel et ce qui resterait à la famille après impôt.
+- **Coûts de santé et crédits.** Les coûts de l’assurance médicaments et le crédit pour maintien à domicile dès 70 ans, avec un petit calculateur. Pour information seulement; le plan ne change pas.
 
 Au bas, **Modifier les données** vous ramène aux étapes et **Tester d’autres rendements** (en haut des résultats) vous amène à l’étape Croissance, où vous pouvez choisir d’autres hypothèses de rendement puis toucher **Afficher mon plan** pour voir l’effet sur votre plan. Le petit pourcentage vert ou rouge sous chaque âge indique le gain ou la perte du marché pour cette année.
 
