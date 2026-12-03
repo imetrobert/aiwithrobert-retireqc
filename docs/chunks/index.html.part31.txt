@@ -1,4 +1,4 @@
-[index.html lines 8654-8884; generated piece, edit index.html itself]
+[index.html lines 8824-9085; generated piece, edit index.html itself]
     P.push(["^Home sale at age (\\d+):$", "Vente de la maison à $1 ans :"]);
     P.push(["^Age (\\d+) · (\\$[\\d,]+) to invest$", "$1 ans · $2 à investir"]);
     P.push(["^Your plan works in (\\d+)% of markets$", "Votre plan fonctionne dans $1 % des marchés"]);
@@ -9,6 +9,37 @@
     Object.assign(EXACT, {"Years lived in Canada after age 18 (optional)": "Années vécues au Canada après 18 ans (facultatif)", "40 or more": "40 ou plus", "Fewer than 40 years gives a partial OAS: years ÷ 40 of the full amount. Under 10 years: no OAS.": "Moins de 40 ans donne une PSV partielle : années ÷ 40 du montant complet. Moins de 10 ans : aucune PSV."});
     Object.assign(EXACT, {"If one of you dies: the survivor's year before and after": "Si l’un de vous décède : l’année du survivant avant et après", "(today's dollars)": "(dollars d’aujourd’hui)", "Money to spend after tax": "Argent à dépenser après impôt", "QPP (with survivor pension)": "RRQ (avec la rente de conjoint survivant)", "QPP survivor pension added": "Rente de conjoint survivant du RRQ ajoutée", "a year, today's dollars": "par année, dollars d’aujourd’hui", "Alone, all income is taxed on one return, so tax and the OAS clawback usually rise. The survivor pension is 60% of the deceased's QPP, capped so the two pensions together stay under the legal maximum.": "Seul(e), tout le revenu est imposé dans une seule déclaration, donc l’impôt et la récupération de la PSV augmentent habituellement. La rente de conjoint survivant correspond à 60 % de la rente du RRQ du défunt, plafonnée pour que les deux rentes ensemble restent sous le maximum légal."});
     P.push(["^As a couple \\(age (\\d+)\\)$", "En couple (âge $1)"], ["^Alone \\(age (\\d+)\\)$", "Seul(e) (âge $1)"]);
+    // Balance dates and forecast vs actual (balBox panel, date lines under the balances)
+    Object.assign(EXACT, {
+        "Balance check-up": "Bilan des soldes",
+        "Account": "Compte",
+        "Once a year, replace each balance with the real amount from your statement. The plan then shows how far it was from the forecast, so it can be adjusted.": "Une fois par année, remplacez chaque solde par le montant réel de votre relevé. Le plan montre alors l’écart par rapport à la prévision, pour pouvoir l’ajuster.",
+        "Time to refresh:": "Il est temps de mettre à jour :",
+        "(some have no update date yet)": "(certains n’ont pas encore de date de mise à jour)",
+        "(last updated over a year ago)": "(dernière mise à jour il y a plus d’un an)",
+        "Balances are up to date. Next refresh due about": "Les soldes sont à jour. Prochaine mise à jour prévue vers le",
+        "no date yet": "pas encore de date",
+        "Forecast vs actual": "Prévision et réel",
+        "Plan said": "Selon le plan",
+        "Actual": "Réel",
+        "Difference": "Écart",
+        "Overall you are right on the plan.": "Dans l’ensemble, vous êtes tout à fait dans la cible du plan.",
+        "Overall your accounts are": "Dans l’ensemble, vos comptes sont",
+        "ahead of": "en avance sur",
+        "behind": "en retard sur",
+        "the plan.": "le plan.",
+        "points a year": "points par année",
+        "compared with the return in your plan (Step 3). It is a hint, not a verdict: one year of markets is noisy.": "par rapport au rendement de votre plan (étape 3). C’est une indication, pas un verdict : une seule année de marché est très variable.",
+        "The forecast assumes the savings and withdrawals in your plan, so saving more or less than planned also shows up here.": "La prévision suppose l’épargne et les retraits de votre plan; épargner plus ou moins que prévu se voit donc aussi ici.",
+        "Your plan is in today's dollars while real balances include inflation, so actual amounts tend to look higher.": "Votre plan est en dollars d’aujourd’hui alors que les soldes réels incluent l’inflation; les montants réels paraissent donc généralement plus élevés.",
+        "Press “Show my plan” again so the new forecast starts from these updated balances.": "Touchez de nouveau « Voir mon plan » pour que la nouvelle prévision parte de ces soldes à jour.",
+        "My balances above are right today": "Les soldes ci-dessus sont exacts aujourd’hui",
+        "Balance updated": "Solde mis à jour le",
+        "(over a year ago, please refresh from your statement)": "(il y a plus d’un an, veuillez le mettre à jour d’après votre relevé)",
+        "No update date yet. It is set when you change this figure or import it.": "Pas encore de date de mise à jour. Elle s’inscrit quand vous modifiez ce montant.",
+        "RRSP / RRIF": "REER / FERR", "LIRA / LIF": "CRI / FRV", "Federal employer pension": "Régime de retraite de l’employeur fédéral"
+    });
+    P.push(["^Spread over about (\\d+)\\.(\\d) years, that is roughly$", "Sur environ $1,$2 ans, cela représente à peu près"], ["^Spread over about (\\d+)\\.(\\d) year, that is roughly$", "Sur environ $1,$2 an, cela représente à peu près"], ["^([+−]\\d+)\\.(\\d)$", "$1,$2"]);
     var FRAGS = P.map(function (x) { return [new RegExp(x[0].replace(/'/g, "['’]"), 'g'), x[1]]; });
     FRAGS.sort(function (p, q) { return q[0].source.length - p[0].source.length; }); // long, specific patterns first
 

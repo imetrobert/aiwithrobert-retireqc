@@ -1,4 +1,4 @@
-[index.html lines 2886-3286; generated piece, edit index.html itself]
+[index.html lines 2889-3290; generated piece, edit index.html itself]
 
     function rrifMinFactor(age, rules) {
         if (age < 71) return 1 / (90 - age);
@@ -81,6 +81,7 @@
         document.getElementById('spendAmount').value = p.spendAmount ?? 4000;
         updateSpendFrequencyLabel();
         expLoad(p);
+        balLoad(p);
         oiLoad(p);
         hsLoad(p);
 
