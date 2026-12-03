@@ -1,4 +1,5 @@
-[index.html lines 3795-4174; generated piece, edit index.html itself]
+[index.html lines 3803-4183; generated piece, edit index.html itself]
+    function cloudAvailable() { return !!(window.awrSyncPlan && window.awrCloudReady); }
     function cloudOn() { try { return cloudAvailable() && localStorage.getItem(CLOUD_KEY) === '1'; } catch (e) { return false; } }
     function saveScenario() { saveWithChoice(saveScenarioNow); }
     function saveScenarioNow() {

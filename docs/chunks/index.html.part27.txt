@@ -1,4 +1,4 @@
-[index.html lines 8332-8549; generated piece, edit index.html itself]
+[index.html lines 8363-8580; generated piece, edit index.html itself]
 
     // ---- 3. Weak early markets ----
     window.ptStress = function () {

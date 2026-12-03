@@ -1,4 +1,4 @@
-[index.html lines 4563-4893; generated piece, edit index.html itself]
+[index.html lines 4572-4902; generated piece, edit index.html itself]
         const tfsaLimitAtAge = (age) => (inflOn ? Math.round(TFSA_ANNUAL_LIMIT * idxAtAge(age) / 500) * 500 : TFSA_ANNUAL_LIMIT) * tfsaPersons;
         let tfsaRoom = Math.max(0, p.tfsaRoomNow || 0), lastTfsaDraw = 0;
         let gisPrevInc = null; // last year's income without OAS (GIS test)

@@ -1,4 +1,18 @@
-[index.html lines 3067-3466; generated piece, edit index.html itself]
+[index.html lines 3061-3474; generated piece, edit index.html itself]
+
+        document.getElementById('returnPre').value = p.returnPre ?? 6.0;
+        document.getElementById('returnModel').value = p.returnModel ?? 'flat';
+        document.getElementById('returnPost').value = p.returnPost ?? 4.5;
+        document.getElementById('mcAvgReturn').value = p.mcAvgReturn ?? 4.5;
+        document.getElementById('mcVolatility').value = p.mcVolatility ?? 10.0;
+        portfolioStats = validatePortfolioStats(p.portfolioStats);
+        updateMcVolAvailability();
+        document.getElementById('mcVolBasis').value = p.mcVolBasis || 'recent';
+        document.getElementById('mcVolSource').value = p.mcVolSource || 'manual';
+        document.getElementById('mcRepeatable').checked = !!p.mcRepeatable;
+        applyMcVolSource();
+        document.getElementById('customSeqType').value = p.customSeqType ?? 'bear_early';
+        document.getElementById('customFallbackReturn').value = p.customFallbackReturn ?? 4.5;
 
         document.getElementById('lifeExpectancy').value = p.lifeExpectancy ?? 90;
         toggleSpouseMode();

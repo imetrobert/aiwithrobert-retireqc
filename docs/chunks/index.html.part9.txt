@@ -1,4 +1,4 @@
-[index.html lines 2681-3066; generated piece, edit index.html itself]
+[index.html lines 2688-3060; generated piece, edit index.html itself]
     function oneTapRulesApply() {
         if (!oneTapRulesState().active) return;
         resetTaxRulesToDefault();
@@ -312,6 +312,7 @@
         expLoad(p);
         balLoad(p);
         leanLoad(p);
+        document.getElementById('careCostAnnual').value = p.careCostAnnual > 0 ? p.careCostAnnual : '';
         oiLoad(p);
         hsLoad(p);
 
@@ -371,17 +372,3 @@
         document.getElementById('spouseRregopStartYear').value = p.spouseRregopStartYear ?? 2010;
         document.getElementById('spouseTfsa').value = p.spouseTfsa ?? 0;
         document.getElementById('spouseContribTfsa').value = p.spouseContribTfsa ?? 0;
-
-        document.getElementById('returnPre').value = p.returnPre ?? 6.0;
-        document.getElementById('returnModel').value = p.returnModel ?? 'flat';
-        document.getElementById('returnPost').value = p.returnPost ?? 4.5;
-        document.getElementById('mcAvgReturn').value = p.mcAvgReturn ?? 4.5;
-        document.getElementById('mcVolatility').value = p.mcVolatility ?? 10.0;
-        portfolioStats = validatePortfolioStats(p.portfolioStats);
-        updateMcVolAvailability();
-        document.getElementById('mcVolBasis').value = p.mcVolBasis || 'recent';
-        document.getElementById('mcVolSource').value = p.mcVolSource || 'manual';
-        document.getElementById('mcRepeatable').checked = !!p.mcRepeatable;
-        applyMcVolSource();
-        document.getElementById('customSeqType').value = p.customSeqType ?? 'bear_early';
-        document.getElementById('customFallbackReturn').value = p.customFallbackReturn ?? 4.5;

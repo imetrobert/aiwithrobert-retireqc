@@ -1,4 +1,4 @@
-[index.html lines 3467-3794; generated piece, edit index.html itself]
+[index.html lines 3475-3802; generated piece, edit index.html itself]
 
             qppMonthlyAmt: numOr('qppMonthlyAmt', 1150),
             oasMonthlyAmt: numOr('oasMonthlyAmt', 762.50),
@@ -36,6 +36,7 @@
             recurringEvents: collectRecurringEvents(),
             savedStep: currentStep,
             balDates: BAL.dates, balFc: BAL.fc, balLog: BAL.log,
+            careCostAnnual: Math.max(0, parseFloat(document.getElementById('careCostAnnual').value) || 0),
             leanOn: (document.getElementById('leanOn') && document.getElementById('leanOn').checked) ? 'on' : 'off', leanPct: leanPctNow() || 10
         };
     }
@@ -326,4 +327,3 @@
 
     // ---- Cloud copy: optional. Saving always goes to this device first; when the cloud copy is on, every save and rename also updates it.
     const CLOUD_KEY = 'qcrp_cloud_sync';
-    function cloudAvailable() { return !!(window.awrSyncPlan && window.awrCloudReady); }

@@ -1,4 +1,4 @@
-[index.html lines 5718-6076; generated piece, edit index.html itself]
+[index.html lines 5727-6085; generated piece, edit index.html itself]
 
     // ---- Compare "extra registered withdrawals" levels on the current plan ----
     function compareExtraWithdrawals() {

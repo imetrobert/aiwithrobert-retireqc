@@ -1,4 +1,4 @@
-[index.html lines 9021-9307; generated piece, edit index.html itself]
+[index.html lines 9052-9341; generated piece, edit index.html itself]
     P.push(["^Home sale at age (\\d+):$", "Vente de la maison à $1 ans :"]);
     P.push(["^Age (\\d+) · (\\$[\\d,]+) to invest$", "$1 ans · $2 à investir"]);
     P.push(["^Your plan works in (\\d+)% of markets$", "Votre plan fonctionne dans $1 % des marchés"]);
@@ -12,6 +12,9 @@
     // Balance dates and forecast vs actual (balBox panel, date lines under the balances)
     Object.assign(EXACT, {
         "Balance check-up": "Bilan des soldes",
+        "🩺 Health and care costs (optional)": "🩺 Coûts de santé et de soins (facultatif)",
+        "Expected home help or care costs per year, from age 70 (today's dollars)": "Coûts prévus d’aide ou de soins à domicile par année, dès 70 ans (dollars d’aujourd’hui)",
+        "Optional. Housekeeping, meals, nursing care or part of a seniors' residence rent. Used only to work out the tax credit you can claim, shown on the results page; it is not added to your spending.": "Facultatif. Ménage, repas, soins infirmiers ou une partie du loyer en résidence pour aînés. Sert seulement à calculer le crédit d’impôt que vous pouvez réclamer, affiché sur la page des résultats; ce montant n’est pas ajouté à vos dépenses.",
         "← Back": "← Retour", "Back": "Retour",
         "Balance check-up: time to refresh": "Bilan des soldes : mise à jour requise",
         "Balance check-up: up to date": "Bilan des soldes : à jour",

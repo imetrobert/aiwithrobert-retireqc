@@ -1,4 +1,4 @@
-[index.html lines 7939-8331; generated piece, edit index.html itself]
+[index.html lines 7970-8362; generated piece, edit index.html itself]
 
     function fallbackCopy(text, done) {
         const det = document.getElementById('aiPromptDetails');
