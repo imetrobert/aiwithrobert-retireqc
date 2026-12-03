@@ -1,4 +1,4 @@
-[index.html lines 4903-5242; generated piece, edit index.html itself]
+[index.html lines 4903-5242; generated piece: copy FIND text from here; the change file names index.html]
 
             // Pension income amount eligibility: RREGOP/RPP annuities qualify at
             // any age; LIF and RRIF-type payments (incl. the
