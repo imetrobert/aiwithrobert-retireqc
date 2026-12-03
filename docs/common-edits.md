@@ -22,8 +22,17 @@ Normally stay as they are (change only if the law or regulator changed them): `f
 Check the yearly tax check script too: `scripts/test_tax.py` has its own copy of the numbers (block "2026 PARAMETERS"); change it to the same new values or the Actions run turns red. Also search the guide source (`docs/guide/en.md` and `docs/guide/fr.md`) and the page text for "2026" and update the year. Never guess a number: if the official 2027 table is not published yet, wait and keep the old one.
 
 ## 2. Change wording of a label or note
-grep the English text in `index.html`, change it in the HTML. Do not touch ids.
-- French: every English string you change needs a French entry. Add it to `Object.assign(EXACT, {...})` (exact text to French) or `P.push([...])` (pattern to French) near the end of the script. Test with `window.QCRP_I18N.toggle()` in the browser console.
+Use ONE replace-everywhere block with the exact old text as it shows on screen (it also renames the matching entries in the tests, the guide and the French table):
+```
+@@@ REPLACE ALL IN: index.html, scripts/*.py, docs/guide/en.md
+@@@ FIND
+Show my plan
+@@@ REPLACE
+Show my retirement plan
+@@@ END
+```
+French: add a second block the same way for the French text (copy it exactly as the French screen shows it; ask Robert if unsure), with `docs/guide/fr.md` in the list. If the English text had no French entry yet, add one with a normal FIND/REPLACE on the `Object.assign(EXACT, {` line. Test by hand: `window.QCRP_I18N.toggle()` in the browser console.
+Do not touch ids or `onrp_`/`qcrp_`/`csl_` keys. The robot runs every test before keeping the change; if it refuses, read `changes/failed/NAME.why.txt`.
 
 ## 3. Add a question (field) to the form
 1. Add the `<input id="newField">` in the right `data-step` block (grep `data-step="2"`).
