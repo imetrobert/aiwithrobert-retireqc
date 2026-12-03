@@ -264,6 +264,24 @@ Choisissez **Moi et mon ou ma conjoint(e)** au haut de l’étape 1. Vous rempli
 > **Non modélisé**
 > Les prestations de survivant de la RRQ et des pensions d’employeur ne sont pas incluses. Considérez les années du survivant avec prudence.
 
+# Garder vos soldes à jour
+
+Sous chaque solde, à l’étape 2, vous voyez la date de la dernière mise à jour. Elle s’inscrit quand vous modifiez le montant. Un solde sans date, ou mis à jour il y a plus d’un an, est signalé dans l’encadré « Bilan des soldes » en haut de l’étape 2 et sur la page des résultats.
+
+Une fois par année, remplacez chaque solde par le montant réel de votre relevé. Chaque fois que vous touchez « Voir mon plan », le planificateur garde une prévision de la valeur de chaque compte. Quand vous saisissez plus tard un solde réel, l’encadré montre **Prévision et réel** : ce que le plan prévoyait, ce que vous avez vraiment et l’écart. Si vous êtes en avance ou en retard, il indique aussi à peu près de combien de points par année votre rendement réel diffère de celui de l’étape 3. C’est une indication : une seule année de marché est très variable.
+
+Si rien n’a changé, touchez « Les soldes ci-dessus sont exacts aujourd’hui » pour noter la vérification. Touchez ensuite de nouveau « Voir mon plan » pour que la prochaine prévision parte de vos nouveaux soldes. Cette fonction s’applique à une personne; elle n’est pas offerte en mode « Moi et mon ou ma conjoint(e) ».
+
+# Réduire les dépenses après une année de pertes
+
+Sous le champ des dépenses courantes, vous pouvez cocher **Réduire les dépenses après une année de pertes** et choisir un pourcentage (10 % par défaut). L’année qui suit une année où vos placements ont perdu de la valeur, le plan réduit vos dépenses courantes de ce pourcentage. Elles reviennent à la normale quand une année n’est pas une perte. La première année du plan n’est jamais réduite.
+
+Si vous utilisez la liste de dépenses, chaque dépense reçoit une case **Maigre** : ce que vous y consacreriez une année maigre. Le planificateur les additionne et affiche un avertissement orangé tant que le total ne respecte pas les dépenses réduites. « Réduire chaque dépense de 10 % » remplit les cases pour vous.
+
+Tant que cette option est cochée, chaque événement de vie reçoit aussi une case **L’omettre si cette année est une année maigre**. Un événement coché est retiré une année maigre. L’argent ainsi libéré compte d’abord pour la réduction : vos dépenses courantes baissent seulement de ce qui manque encore, ou pas du tout. La page des résultats liste les événements omis comme de l’argent non dépensé, et la carte annuelle indique « Omis (année maigre) ».
+
+Cette option n’est pas offerte en mode « Moi et mon ou ma conjoint(e) ».
+
 # Événements de vie
 eyebrow: MENU
 side: events.png
