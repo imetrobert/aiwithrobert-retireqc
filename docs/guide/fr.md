@@ -282,6 +282,10 @@ Tant que cette option est cochée, chaque événement de vie reçoit aussi une c
 
 Cette option n’est pas offerte en mode « Moi et mon ou ma conjoint(e) ».
 
+# Se déplacer
+
+Le bouton **← Retour**, en haut à côté de Menu, vous ramène à l’écran précédent (ou ferme le Menu s’il est ouvert). Sur la page des résultats, **💾 Enregistrer le scénario** se trouve en haut et en bas.
+
 # Événements de vie
 eyebrow: MENU
 side: events.png
