@@ -1,4 +1,4 @@
-[index.html lines 7502-7837; generated piece, edit index.html itself]
+[index.html lines 7508-7843; generated piece, edit index.html itself]
 
     function buildAiPromptFr() {
         const fr = (window.QCRP_I18N && QCRP_I18N.aiFr) || {};

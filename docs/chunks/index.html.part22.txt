@@ -1,4 +1,4 @@
-[index.html lines 6956-7202; generated piece, edit index.html itself]
+[index.html lines 6962-7208; generated piece, edit index.html itself]
     function hhOptimizeSplit(total, freq) {
         const rules = getTaxRules(), flat = p => (p.returnModel === 'montecarlo' ? Object.assign({}, p, { returnModel: 'flat', returnPost: p.mcAvgReturn }) : p);
         const base = hhPlanProfiles({ total: total, freq: freq, pct: HH.shareAuto });

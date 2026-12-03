@@ -1,4 +1,4 @@
-[index.html lines 5074-5339; generated piece, edit index.html itself]
+[index.html lines 5080-5345; generated piece, edit index.html itself]
 
         if (shortfallRow) {
             deficitAlertHtml = `

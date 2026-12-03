@@ -1,4 +1,4 @@
-[index.html lines 5934-6205; generated piece, edit index.html itself]
+[index.html lines 5940-6211; generated piece, edit index.html itself]
         const R = (label, v, sub) => '<div class="yp-row' + (sub ? ' sub' : '') + '"><span>' + label + '</span>' + (v === null ? '' : '<b>' + fmtNum(v) + '</b>') + '</div>';
         const has = v => Math.round(v || 0) !== 0;
         return rows.map(r => {

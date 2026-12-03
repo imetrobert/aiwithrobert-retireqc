@@ -1,4 +1,4 @@
-[index.html lines 5340-5588; generated piece, edit index.html itself]
+[index.html lines 5346-5594; generated piece, edit index.html itself]
 
     function exportScheduleCsv(level) {
         const lv = level === 'purposes' ? 'purposes' : 'summary';

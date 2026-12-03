@@ -1,4 +1,4 @@
-[index.html lines 7838-8160; generated piece, edit index.html itself]
+[index.html lines 7844-8166; generated piece, edit index.html itself]
     function addProfile(p) {
         var all = getAllProfiles(), copy = JSON.parse(JSON.stringify(p));
         if (all[copy.id]) { copy.id = 'Profile_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7); copy.name = (copy.name ? copy.name + ' ' : '') + ((window.QCRP_I18N && QCRP_I18N.lang === 'fr') ? '(importé)' : '(imported)'); }
