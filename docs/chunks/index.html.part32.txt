@@ -1,0 +1,284 @@
+[index.html lines 8971-9253; generated piece, edit index.html itself]
+    P.push(["^Home sale at age (\\d+):$", "Vente de la maison à $1 ans :"]);
+    P.push(["^Age (\\d+) · (\\$[\\d,]+) to invest$", "$1 ans · $2 à investir"]);
+    P.push(["^Your plan works in (\\d+)% of markets$", "Votre plan fonctionne dans $1 % des marchés"]);
+    P.push(["^Judged across all (\\d+) simulated markets, not just this run\\.$", "Évalué sur les $1 marchés simulés, pas seulement cette simulation."]);
+    P.push(["^From your other income ", "De vos autres revenus "]);
+    P.push(["^From the Guaranteed Income Supplement \\(tax-free\\) ", "Du Supplément de revenu garanti (non imposable) "]);
+    Object.assign(EXACT, {"GIS (tax-free)": "SRG (non imposable)"});
+    Object.assign(EXACT, {"Years lived in Canada after age 18 (optional)": "Années vécues au Canada après 18 ans (facultatif)", "40 or more": "40 ou plus", "Fewer than 40 years gives a partial OAS: years ÷ 40 of the full amount. Under 10 years: no OAS.": "Moins de 40 ans donne une PSV partielle : années ÷ 40 du montant complet. Moins de 10 ans : aucune PSV."});
+    Object.assign(EXACT, {"If one of you dies: the survivor's year before and after": "Si l’un de vous décède : l’année du survivant avant et après", "(today's dollars)": "(dollars d’aujourd’hui)", "Money to spend after tax": "Argent à dépenser après impôt", "QPP (with survivor pension)": "RRQ (avec la rente de conjoint survivant)", "QPP survivor pension added": "Rente de conjoint survivant du RRQ ajoutée", "a year, today's dollars": "par année, dollars d’aujourd’hui", "Alone, all income is taxed on one return, so tax and the OAS clawback usually rise. The survivor pension is 60% of the deceased's QPP, capped so the two pensions together stay under the legal maximum.": "Seul(e), tout le revenu est imposé dans une seule déclaration, donc l’impôt et la récupération de la PSV augmentent habituellement. La rente de conjoint survivant correspond à 60 % de la rente du RRQ du défunt, plafonnée pour que les deux rentes ensemble restent sous le maximum légal."});
+    P.push(["^As a couple \\(age (\\d+)\\)$", "En couple (âge $1)"], ["^Alone \\(age (\\d+)\\)$", "Seul(e) (âge $1)"]);
+    // Balance dates and forecast vs actual (balBox panel, date lines under the balances)
+    Object.assign(EXACT, {
+        "Balance check-up": "Bilan des soldes",
+        "Account": "Compte",
+        "Once a year, replace each balance with the real amount from your statement. The plan then shows how far it was from the forecast, so it can be adjusted.": "Une fois par année, remplacez chaque solde par le montant réel de votre relevé. Le plan montre alors l’écart par rapport à la prévision, pour pouvoir l’ajuster.",
+        "Time to refresh:": "Il est temps de mettre à jour :",
+        "(some have no update date yet)": "(certains n’ont pas encore de date de mise à jour)",
+        "(last updated over a year ago)": "(dernière mise à jour il y a plus d’un an)",
+        "Balances are up to date. Next refresh due about": "Les soldes sont à jour. Prochaine mise à jour prévue vers le",
+        "no date yet": "pas encore de date",
+        "Forecast vs actual": "Prévision et réel",
+        "Plan said": "Selon le plan",
+        "Actual": "Réel",
+        "Difference": "Écart",
+        "Overall you are right on the plan.": "Dans l’ensemble, vous êtes tout à fait dans la cible du plan.",
+        "Overall your accounts are": "Dans l’ensemble, vos comptes sont",
+        "ahead of": "en avance sur",
+        "behind": "en retard sur",
+        "the plan.": "le plan.",
+        "points a year": "points par année",
+        "compared with the return in your plan (Step 3). It is a hint, not a verdict: one year of markets is noisy.": "par rapport au rendement de votre plan (étape 3). C’est une indication, pas un verdict : une seule année de marché est très variable.",
+        "The forecast assumes the savings and withdrawals in your plan, so saving more or less than planned also shows up here.": "La prévision suppose l’épargne et les retraits de votre plan; épargner plus ou moins que prévu se voit donc aussi ici.",
+        "Your plan is in today's dollars while real balances include inflation, so actual amounts tend to look higher.": "Votre plan est en dollars d’aujourd’hui alors que les soldes réels incluent l’inflation; les montants réels paraissent donc généralement plus élevés.",
+        "Press “Show my plan” again so the new forecast starts from these updated balances.": "Touchez de nouveau « Voir mon plan » pour que la nouvelle prévision parte de ces soldes à jour.",
+        "My balances above are right today": "Les soldes ci-dessus sont exacts aujourd’hui",
+        "Balance updated": "Solde mis à jour le",
+        "(over a year ago, please refresh from your statement)": "(il y a plus d’un an, veuillez le mettre à jour d’après votre relevé)",
+        "No update date yet. It is set when you change this figure or import it.": "Pas encore de date de mise à jour. Elle s’inscrit quand vous modifiez ce montant.",
+        "RRSP / RRIF": "REER / FERR", "LIRA / LIF": "CRI / FRV", "Federal employer pension": "Régime de retraite de l’employeur fédéral"
+    });
+    P.push(["^Spread over about (\\d+)\\.(\\d) years, that is roughly$", "Sur environ $1,$2 ans, cela représente à peu près"], ["^Spread over about (\\d+)\\.(\\d) year, that is roughly$", "Sur environ $1,$2 an, cela représente à peu près"], ["^([+−]\\d+)\\.(\\d)$", "$1,$2"]);
+    // Lower spending after a losing year (leanBox, expense list lean column, results note, year card)
+    Object.assign(EXACT, {
+        "Lower spending after a losing year": "Réduire les dépenses après une année de pertes",
+        "Cut everyday spending by (%)": "Réduire les dépenses courantes de (%)",
+        "In the year after a year when your investments lost money, your everyday spending is cut by this percentage. It goes back to normal when the next year is not a loss. Life events are not cut, but any Life event ticked “Skip it if that year is a lean year” is dropped in that year, and the money it frees counts toward this cut first. The first year of the plan is never cut, because there is no earlier year to look at.": "L’année qui suit une année où vos placements ont perdu de la valeur, vos dépenses courantes sont réduites de ce pourcentage. Elles reviennent à la normale quand l’année suivante n’est pas une perte. Les événements de vie ne sont pas réduits, mais tout événement coché « L’omettre si cette année est une année maigre » est retiré cette année-là, et l’argent ainsi libéré compte d’abord pour cette réduction. La première année du plan n’est jamais réduite, car il n’y a pas d’année précédente à examiner.",
+        "Skip it if that year is a lean year": "L’omettre si cette année est une année maigre",
+        "Events skipped in lean years (money not spent):": "Événements omis pendant les années maigres (argent non dépensé) :",
+        "skipped events covered the cut, so everyday spending was never lowered": "les événements omis ont couvert la réduction, donc les dépenses courantes n’ont jamais été baissées",
+        "In a lean year, everyday spending drops to": "Une année maigre, les dépenses courantes baissent à",
+        "instead of": "au lieu de",
+        "per month": "par mois", "per week": "par semaine", "per year": "par année",
+        "Lean-year check:": "Vérification de l’année maigre :",
+        "your lean-year expenses add up to": "vos dépenses d’année maigre totalisent",
+        ", which is": ", soit",
+        "over the lean-year spending. Lower some expenses until they fit.": "de plus que les dépenses de l’année maigre. Réduisez certaines dépenses jusqu’à ce que le total respecte la cible.",
+        "✓ Your lean-year expense amounts fit the lean-year spending.": "✓ Vos dépenses d’année maigre respectent la cible de l’année maigre.",
+        "Lower-spending rule:": "Règle de dépenses réduites :",
+        "no losing year in this run, so spending was never cut": "aucune année de pertes dans cette simulation, donc les dépenses n’ont jamais été réduites",
+        "Lean ($)": "Maigre ($)", "Amount in a lean year": "Montant en année maigre"
+    });
+    P.push(["^Cut every expense by (\\d+(?:\\.\\d+)?)%$", "Réduire chaque dépense de $1 %"], ["^spending was cut by up to (\\d+)% in (\\d+) of (\\d+) years \\(the year after each losing year\\)$", "les dépenses ont été réduites d’au plus $1 % pendant $2 années sur $3 (l’année qui suit chaque année de pertes)"], ["^Skipped \\(lean year\\): (.*)$", "Omis (année maigre) : $1"], ["^age (\\d+)$", "âge $1"], ["^Lean year: cut (\\d+)% after a losing year, saves (\\S+)$", "Année maigre : réduction de $1 % après une année de pertes, économie de $2"]);
+    var FRAGS = P.map(function (x) { return [new RegExp(x[0].replace(/'/g, "['’]"), 'g'), x[1]]; });
+    FRAGS.sort(function (p, q) { return q[0].source.length - p[0].source.length; }); // long, specific patterns first
+
+    // ---- number & money formatting (French style: 1 234 $ ; 4,5 %) ----
+    function groupFr(s) { return s.replace(/,/g, NBSP); }
+    function numFr(str) {
+        return str
+            .replace(/\$(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?([kMB])?(?![\w])/g, function (m, i, d, suf) {
+                return groupFr(i) + (d ? ',' + d.slice(1) : '') + NBSP + (suf ? suf : '') + '$';
+            })
+            .replace(/(\d)\.(\d+)(\s?)%/g, '$1,$2' + NBSP + '%')
+            .replace(/(\d)\s%/g, '$1' + NBSP + '%')
+            .replace(/(\d)%/g, '$1' + NBSP + '%');
+    }
+
+    var lang = 'en';
+    var changed = [];                 // [{kind:'html'|'text'|'attr', node, attr, orig}]
+    var seen = new WeakMap();         // node -> last French output (so we don't redo work)
+    var busy = false;
+    var observer = null;
+
+    function norm(s) { return s.replace(/\s+/g, ' ').trim(); }
+    function normHtml(h) {
+        return norm(h.replace(/(<strong id="rulesVerifiedDateLabel">)[^<]*/, '$1'));
+    }
+    function trString(s) {
+        var n = norm(s);
+        if (EXACT.hasOwnProperty(n)) return EXACT[n];
+        var out = s;
+        for (var i = 0; i < FRAGS.length; i++) { FRAGS[i][0].lastIndex = 0; out = out.replace(FRAGS[i][0], FRAGS[i][1]); }
+        return numFr(out);
+    }
+    function record(kind, node, attr, orig) { changed.push({ kind: kind, node: node, attr: attr, orig: orig }); }
+
+    function hasDirectText(el) {
+        for (var c = el.firstChild; c; c = c.nextSibling) if (c.nodeType === 3 && c.nodeValue.trim()) return true;
+        return false;
+    }
+    function onlyInline(el) {
+        for (var c = el.firstElementChild; c; c = c.nextElementSibling) if (!INLINE[c.tagName.toUpperCase()]) return false;
+        return true;
+    }
+    function translateAttrs(el) {
+        ['placeholder', 'title', 'aria-label'].forEach(function (a) {
+            var v = el.getAttribute && el.getAttribute(a);
+            if (!v) return;
+            var fr = trString(v);
+            if (fr !== v) { record('attr', el, a, v); el.setAttribute(a, fr); }
+        });
+    }
+    function walk(el) {
+        if (el.nodeType !== 1) return;
+        if (SKIP[el.tagName.toUpperCase()]) { translateAttrs(el); return; }
+        translateAttrs(el);
+        if (el.firstChild && hasDirectText(el) && onlyInline(el)) {
+            // a block of text with only inline formatting inside: translate as one unit
+            var html = el.innerHTML;
+            if (seen.get(el) === html) return;
+            var fr;
+            var key = normHtml(html);
+            var keyPlain = key.replace(/&amp;/g, '&');
+            if (EXACT.hasOwnProperty(key) || EXACT.hasOwnProperty(keyPlain)) {
+                fr = EXACT.hasOwnProperty(key) ? EXACT[key] : EXACT[keyPlain].replace(/&(?!amp;|lt;|gt;|quot;|#)/g, '&amp;');
+                var m = html.match(/<strong id="rulesVerifiedDateLabel">([^<]*)/);
+                if (m && m[1]) fr = fr.replace('<strong id="rulesVerifiedDateLabel"></strong>', '<strong id="rulesVerifiedDateLabel">' + m[1] + '</strong>');
+            } else {
+                // The exact table is also tried with <strong>/<em> removed, so an entry written as plain text still matches.
+                var plainKey = normHtml(html.replace(/<\/?(?:strong|em|b|i)>/g, ''));
+                if (plainKey !== key && EXACT.hasOwnProperty(plainKey)) {
+                    fr = EXACT[plainKey].replace(/&(?!amp;|lt;|gt;|quot;|#)/g, '&amp;');
+                } else {
+                    fr = html;
+                    for (var i = 0; i < FRAGS.length; i++) { FRAGS[i][0].lastIndex = 0; fr = fr.replace(FRAGS[i][0], FRAGS[i][1]); }
+                    fr = numFr(fr);
+                }
+            }
+            if (fr !== html) { record('html', el, null, html); el.innerHTML = fr; }
+            seen.set(el, el.innerHTML);
+            return;
+        }
+        for (var c = el.firstChild; c; c = c.nextSibling) {
+            if (c.nodeType === 3) {
+                var t = c.nodeValue;
+                if (!t.trim()) continue;
+                var out = trString(t);
+                if (out !== t) {
+                    // keep the surrounding whitespace of the original node
+                    var lead = t.match(/^\s*/)[0], trail = t.match(/\s*$/)[0];
+                    out = (EXACT.hasOwnProperty(norm(t)) ? lead + out + trail : out).replace(/&amp;/g, '&');
+                    record('text', c, null, t); c.nodeValue = out;
+                }
+            } else if (c.nodeType === 1) walk(c);
+        }
+    }
+
+    function run(root) {
+        if (lang !== 'fr') return;
+        busy = true;
+        try { walk(root || document.body); } catch (e) { if (window.console) console.error('i18n', e); }
+        busy = false;
+    }
+    function restore() {
+        busy = true;
+        for (var i = changed.length - 1; i >= 0; i--) {
+            var r = changed[i];
+            try {
+                if (r.kind === 'html') r.node.innerHTML = r.orig;
+                else if (r.kind === 'text') r.node.nodeValue = r.orig;
+                else r.node.setAttribute(r.attr, r.orig);
+            } catch (e) { /* node may be gone */ }
+        }
+        changed = []; seen = new WeakMap();
+        busy = false;
+    }
+    function pruneChanged() {
+        // drop records for nodes that left the page, so the list doesn't grow forever
+        if (changed.length < 4000) return;
+        changed = changed.filter(function (r) { return r.node.isConnected; });
+    }
+
+    function startObserver() {
+        if (observer || !window.MutationObserver) return;
+        var queue = [], timer = null;
+        observer = new MutationObserver(function (muts) {
+            if (busy || lang !== 'fr') return;
+            muts.forEach(function (m) {
+                var t = m.type === 'characterData' ? m.target.parentNode : (m.type === 'attributes' ? m.target : m.target);
+                if (t && t.nodeType === 1 && queue.indexOf(t) < 0) queue.push(t);
+            });
+            if (timer) return;
+            timer = setTimeout(function () {
+                timer = null;
+                var q = queue; queue = [];
+                // a re-rendered container is translated again from its fresh English
+                q.forEach(function (t) { if (t.isConnected) { seen.delete && seen.delete(t); run(t); } });
+                pruneChanged();
+            }, 30);
+        });
+        observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+    }
+
+    function setLang(l, silent) {
+        l = (l === 'fr') ? 'fr' : 'en';
+        if (l === lang && !silent) return;
+        if (lang === 'fr') restore();
+        lang = l;
+        document.documentElement.lang = l === 'fr' ? 'fr-CA' : 'en-CA';
+        try { localStorage.setItem(LS_KEY, l); } catch (e) { /* private mode */ }
+        if (l === 'fr') { document.title = 'Planificateur de retraite du Québec — calculateur gratuit et privé'; run(document.body); startObserver(); }
+        else { document.title = 'Quebec Retirement Planner — free, private calculator'; }
+        var b = document.getElementById('langBtn');
+        if (b) {
+            b.textContent = l === 'fr' ? 'EN' : 'FR';
+            b.setAttribute('aria-label', l === 'fr' ? 'Switch to English' : 'Passer au français');
+            b.setAttribute('title', l === 'fr' ? 'Switch to English' : 'Passer au français');
+        }
+        // pieces of text the app builds itself
+        try { if (typeof updateSaveStatus === 'function') updateSaveStatus(); } catch (e) { }
+        try { var pc = document.getElementById('profileListContainer'); if (pc && typeof renderProfileManager === 'function' && pc.offsetParent !== null) renderProfileManager(); } catch (e) { }
+        try { var ev = document.getElementById('rulesVerifiedDateLabel'); } catch (e) { }
+        document.dispatchEvent(new CustomEvent('qcrp-lang', { detail: { lang: l } }));
+    }
+
+    function initial() {
+        var s = null;
+        try { s = localStorage.getItem(LS_KEY); } catch (e) { }
+        if (s === 'fr' || s === 'en') return s;
+        return 'en';
+    }
+
+    // alert / confirm text (browser dialogs are not part of the page)
+    var _alert = window.alert, _confirm = window.confirm;
+    window.alert = function (m) { return _alert.call(window, lang === 'fr' ? trString(String(m)) : m); };
+    window.confirm = function (m) { return _confirm.call(window, lang === 'fr' ? trString(String(m)) : m); };
+
+    window.QCRP_I18N = {
+        get lang() { return lang; },
+        set: setLang,
+        toggle: function () { setLang(lang === 'fr' ? 'en' : 'fr'); },
+        tr: function (s) { return lang === 'fr' ? trString(s) : s; },
+        aiFr: AI_FR,
+        numFr: numFr,
+        refresh: function () { run(document.body); }
+    };
+
+    function boot() {
+        var b = document.getElementById('langBtn');
+        if (b) b.addEventListener('click', function () { window.QCRP_I18N.toggle(); });
+        var want = initial();
+        if (want === 'fr') setLang('fr', true); else setLang('en', true);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 0); });
+    else setTimeout(boot, 0);
+})();
+
+</script>
+
+<style id="autoAgeCss">.yp-xfer{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:5px 0;padding:6px 9px;border-radius:8px;font-size:.93em}.yp-xfer small{display:block;font-weight:400;opacity:.8}.yp-xfer em{font-style:normal;font-weight:600}.yp-xfer.out{background:#eff6ff;border-left:4px solid #2563eb;color:#1e3a8a}.yp-xfer.in{background:#ecfdf5;border-left:4px solid #16a34a;color:#166534}.yp-whtot{border-top:1px solid #cbd5e1;margin-top:8px;padding-top:6px;font-weight:700;color:#92400e}.yp-whtot b{color:#92400e}details.yp-roll{margin-top:6px;padding-top:6px;border-top:1px dashed #e2e8f0;font-size:12.5px;color:#64748b}details.yp-roll>summary{display:flex;justify-content:space-between;cursor:pointer;list-style:none}details.yp-roll>summary::-webkit-details-marker{display:none}details.yp-roll>summary::after{content:' ▾';color:#2563eb}details.yp-roll[open]>summary::after{content:' ▴'}.yp-rl{display:flex;justify-content:space-between;gap:8px;padding:2px 0 0 8px;color:#334155}.yp-rl.tot{border-top:1px solid #e2e8f0;margin-top:3px;padding-top:4px;font-weight:700}.yp-unlock b{display:block}.yp-ulsub{font-weight:400;font-size:12.5px;margin:4px 0 8px;color:#334155}.yp-ulh{font-size:12px;font-weight:700;color:#1e3a8a;margin:8px 0 2px;text-transform:uppercase;letter-spacing:.03em}.yp-ul{display:flex;justify-content:space-between;gap:8px;font-weight:500;font-size:13px;color:#1e293b;padding:2px 0}.yp-ul b{display:inline;white-space:nowrap}.yp-ul.tot{border-top:1px solid #bfdbfe;margin-top:4px;padding-top:5px;font-weight:700}.yp-al.wht{font-size:12px;color:#92400e;background:#fffbeb;border-radius:8px;padding:4px 8px;margin:4px 0 0 10px}.yp-rate{display:block;font-style:normal;font-size:11px;font-weight:700;margin-top:4px;color:#64748b}.yp-rate.up{color:#15803d}.yp-rate.down{color:#b91c1c}.yp-unlock{margin:10px 0 0;padding:9px 12px;border-radius:12px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;font-size:13px;font-weight:600}.yp-do h5{margin:12px 0 6px;font-size:13px;color:#64748b;text-transform:uppercase;letter-spacing:.04em}.yp-acct{margin:8px 0;padding:10px 12px;border:1px solid #dbe4f0;border-radius:12px;background:#fff}.yp-acct.pen{background:#f0fdf4;border-color:#bbf7d0}.yp-ah{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:700;color:#0f172a}.yp-ah b{color:#1e3a8a;white-space:nowrap}.yp-acct.pen .yp-ah b{color:#166534}.yp-al{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#334155;padding:3px 0 0 10px}.yp-ab{margin-top:6px;padding-top:6px;border-top:1px dashed #e2e8f0;font-size:12.5px;color:#64748b;display:flex;justify-content:space-between}.yp-idle{font-size:12.5px;color:#64748b;margin:6px 2px}details.yp-why{margin-top:12px}details.yp-why>summary{font-size:13px;color:#2563eb;cursor:pointer;font-weight:600}.yp-top{display:flex;justify-content:space-between;align-items:center;margin-top:4px;padding:10px 12px;border-radius:12px;background:#1e3a8a;color:#fff;font-size:14px;font-weight:700}.yp-top b{font-size:17px;color:#fff}.yp-row.sub2{font-size:12px;color:#94a3b8;padding:0 0 3px 26px}.yp-row.sub2 span:first-child{flex:1}input:disabled#qppStartAge,input:disabled#oasStartAge{opacity:.45;background:#eef1f5;color:#64748b;cursor:not-allowed}label.age-off{opacity:.5}</style>
+<script id="autoAgeJs">
+try{ if(window.syncPensionType) window.syncPensionType(); }catch(e){}
+(function(){
+  function sync(){
+    var m=document.getElementById('optimizerMode'); if(!m) return;
+    var auto=m.value==='auto';
+    ['qppStartAge','oasStartAge'].forEach(function(id){
+      var i=document.getElementById(id); if(!i) return;
+      i.disabled=auto;
+      var l=document.querySelector('label[for="'+id+'"]'); if(l) l.classList.toggle('age-off',auto);
+    });
+    if(typeof refreshCollapsibleSummaries==='function'){try{refreshCollapsibleSummaries();}catch(e){}}
+  }
+  window.syncStartAgeFields=sync;
+  var m=document.getElementById('optimizerMode');
+  if(m) m.addEventListener('change',sync);
+  sync();
+})();
+</script>
+<script src="statements.js" defer></script>
+<script src="account.js" defer></script>
+</body>
+</html>
