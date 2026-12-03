@@ -270,7 +270,7 @@ Sous chaque solde, à l’étape 2, vous voyez la date de la dernière mise à j
 
 Une fois par année, remplacez chaque solde par le montant réel de votre relevé. Chaque fois que vous touchez « Voir mon plan », le planificateur garde une prévision de la valeur de chaque compte. Quand vous saisissez plus tard un solde réel, l’encadré montre **Prévision et réel** : ce que le plan prévoyait, ce que vous avez vraiment et l’écart. Si vous êtes en avance ou en retard, il indique aussi à peu près de combien de points par année votre rendement réel diffère de celui de l’étape 3. C’est une indication : une seule année de marché est très variable.
 
-Si rien n’a changé, touchez « Les soldes ci-dessus sont exacts aujourd’hui » pour noter la vérification. Touchez ensuite de nouveau « Voir mon plan » pour que la prochaine prévision parte de vos nouveaux soldes. Cette fonction s’applique à une personne; elle n’est pas offerte en mode « Moi et mon ou ma conjoint(e) ».
+Tant que vos soldes sont à jour, l’encadré reste fermé avec un crochet vert et la date de la prochaine mise à jour; quand une mise à jour est requise, il s’ouvre en rouge et apparaît aussi sur la page des résultats. Si rien n’a changé, touchez « Les soldes ci-dessus sont exacts aujourd’hui » pour noter la vérification. Touchez ensuite de nouveau « Voir mon plan » pour que la prochaine prévision parte de vos nouveaux soldes. Cette fonction s’applique à une personne; elle n’est pas offerte en mode « Moi et mon ou ma conjoint(e) ».
 
 # Réduire les dépenses après une année de pertes
 
