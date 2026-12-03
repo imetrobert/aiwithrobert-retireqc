@@ -1,4 +1,4 @@
-[index.html lines 2676-3061; generated piece, edit index.html itself]
+[index.html lines 2681-3066; generated piece, edit index.html itself]
     function oneTapRulesApply() {
         if (!oneTapRulesState().active) return;
         resetTaxRulesToDefault();

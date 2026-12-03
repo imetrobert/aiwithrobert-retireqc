@@ -1,4 +1,4 @@
-[index.html lines 3062-3461; generated piece, edit index.html itself]
+[index.html lines 3067-3466; generated piece, edit index.html itself]
 
         document.getElementById('lifeExpectancy').value = p.lifeExpectancy ?? 90;
         toggleSpouseMode();

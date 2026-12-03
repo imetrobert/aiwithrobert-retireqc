@@ -1,4 +1,4 @@
-[index.html lines 8971-9253; generated piece, edit index.html itself]
+[index.html lines 9021-9307; generated piece, edit index.html itself]
     P.push(["^Home sale at age (\\d+):$", "Vente de la maison à $1 ans :"]);
     P.push(["^Age (\\d+) · (\\$[\\d,]+) to invest$", "$1 ans · $2 à investir"]);
     P.push(["^Your plan works in (\\d+)% of markets$", "Votre plan fonctionne dans $1 % des marchés"]);
@@ -12,6 +12,10 @@
     // Balance dates and forecast vs actual (balBox panel, date lines under the balances)
     Object.assign(EXACT, {
         "Balance check-up": "Bilan des soldes",
+        "← Back": "← Retour", "Back": "Retour",
+        "Balance check-up: time to refresh": "Bilan des soldes : mise à jour requise",
+        "Balance check-up: up to date": "Bilan des soldes : à jour",
+        "next refresh": "prochaine mise à jour",
         "Account": "Compte",
         "Once a year, replace each balance with the real amount from your statement. The plan then shows how far it was from the forecast, so it can be adjusted.": "Une fois par année, remplacez chaque solde par le montant réel de votre relevé. Le plan montre alors l’écart par rapport à la prévision, pour pouvoir l’ajuster.",
         "Time to refresh:": "Il est temps de mettre à jour :",

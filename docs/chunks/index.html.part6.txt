@@ -1,4 +1,4 @@
-[index.html lines 1488-1873; generated piece, edit index.html itself]
+[index.html lines 1493-1878; generated piece, edit index.html itself]
 
             <div class="tax-rules-box">
                 <h4>RRIF / LIF Minimum Withdrawal Rates (CRA)</h4>

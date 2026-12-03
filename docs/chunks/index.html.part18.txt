@@ -1,4 +1,49 @@
-[index.html lines 5746-6103; generated piece, edit index.html itself]
+[index.html lines 5718-6076; generated piece, edit index.html itself]
+
+    // ---- Compare "extra registered withdrawals" levels on the current plan ----
+    function compareExtraWithdrawals() {
+        const box = document.getElementById('estateCompareBox');
+        if (!lastExportProfile || !lastAuditMeta) { box.innerHTML = '<p class="note-text">Calculate a plan first.</p>'; return; }
+        const p = lastExportProfile;
+        const rules = getTaxRules();
+        const qppAge = lastAuditMeta.chosenQppAge, oasAge = lastAuditMeta.chosenOasAge;
+        const start = p.extraRegStartAge > 0 ? p.extraRegStartAge : p.targetAge;
+        const defEnd = Math.max(start, Math.min(qppAge, oasAge) - 1);
+        const end = p.extraRegEndAge > 0 ? p.extraRegEndAge : defEnd;
+        const levels = [0, 10000, 20000, 30000, 40000, 60000];
+        const fmt = (v) => '$' + Math.round(v).toLocaleString();
+        const results = levels.map(x => {
+            const q = Object.assign({}, p, { extraRegAmt: x, extraRegStartAge: start, extraRegEndAge: end });
+            const r = runSimulation(q, qppAge, oasAge, rules);
+            return { x, tax: r.totalTaxesPaid, death: r.taxAtDeath.taxAtDeath, estate: r.taxAtDeath.afterTaxEstate, depl: r.depletionAge };
+        });
+        const base = results[0];
+        let best = null;
+        results.forEach(r => { if (r.depl === null && (best === null || r.estate > best.estate)) best = r; });
+        let html = `<div style="background:#f1f5f9; padding:10px; border-radius:6px; border:1px solid #cbd5e1;">
+            <strong>Extra RRSP/LIF withdrawals, ages ${start}–${end}</strong>
+            <div style="overflow-x:auto;"><table style="width:100%; font-size:12px; border-collapse:collapse; margin-top:6px;">
+            <tr style="text-align:right;"><th style="text-align:left;">Extra / yr</th><th>Lifetime tax</th><th>Tax at death</th><th>Left for family</th><th>vs. none</th></tr>`;
+        results.forEach(r => {
+            const diff = r.estate - base.estate;
+            const isBest = best && r.x === best.x;
+            const note = r.depl !== null ? 'runs out at ' + r.depl : (r.x === 0 ? '—' : (diff >= 0 ? '+' : '−') + fmt(Math.abs(diff)));
+            html += `<tr style="text-align:right; ${isBest ? 'background:#dcfce7; font-weight:bold;' : ''}"><td style="text-align:left;">${r.x === 0 ? 'None' : fmt(r.x)}</td><td>${fmt(r.tax)}</td><td>${fmt(r.death)}</td><td>${fmt(r.estate)}</td><td>${note}</td></tr>`;
+        });
+        html += `</table></div>
+            <span class="note-text">Highlighted = highest after-tax estate among levels where your spending is still fully funded. To use a level, enter it in "Extra RRSP/LIF withdrawals" and recalculate. Window defaults to retirement until the year before QPP/OAS start; set the From/To ages to change it. Estimates only — spousal rollover and estate fees are not modeled.</span></div>`;
+        box.innerHTML = html;
+    }
+
+    function toggleInflationFields() {
+        const m = document.getElementById('inflationMode').value;
+        document.getElementById('inflationCustomBox').style.display = (m === 'custom') ? 'block' : 'none';
+    }
+
+    // ---- Live "what is this in future dollars?" hints under each life event ----
+    function updateEventFutureHints() {
+        let p, rules;
+        try { p = getProfileData(); rules = getTaxRules(); } catch (e) { return; }
         const on = (p.inflationMode || 'none') !== 'none';
         const idx = (age) => inflationIndex(p, Math.max(0, age - p.currentAge), rules);
         const fmt = (v) => '$' + Math.round(v).toLocaleString();
@@ -182,6 +227,39 @@
         b.setAttribute('aria-expanded', open ? 'true' : 'false');
     }
     function closeMenu() { toggleMenu(false); }
+    // ---- Back button in the top bar ----
+    // Every screen (steps 1 to 7: You, Money, Returns, Results, Load scenario, Tax rules, Life events) records where you
+    // came from; "← Back" in the header returns there (or to the previous step), and closes the menu first if it is open.
+    // Hidden only on the first screen when there is nowhere to go back to.
+    const NAV_HIST = [];
+    let navBackBusy = false;
+    function navActiveStep() { const a = document.querySelector('.question-step.active'); return a ? parseInt(a.dataset.step, 10) : 1; }
+    function navBackUi() {
+        const b = document.getElementById('navBackBtn'); if (!b) return;
+        b.hidden = !(NAV_HIST.length || navActiveStep() > 1);
+    }
+    function navBack() {
+        const m = document.getElementById('toolMenu');
+        if (m && !m.hasAttribute('hidden')) { closeMenu(); return; }
+        const cur = navActiveStep();
+        let to = NAV_HIST.length ? NAV_HIST.pop() : (cur > 1 && cur <= 4 ? cur - 1 : 1);
+        while (to === cur && NAV_HIST.length) to = NAV_HIST.pop();
+        navBackBusy = true;
+        try { showStep(to); } finally { navBackBusy = false; }
+        navBackUi();
+    }
+    (function () {
+        const orig = showStep;
+        showStep = function (step) {
+            const cur = navActiveStep();
+            if (!navBackBusy && cur !== step) { NAV_HIST.push(cur); if (NAV_HIST.length > 30) NAV_HIST.shift(); }
+            const out = orig.apply(this, arguments);
+            navBackUi();
+            return out;
+        };
+        setTimeout(navBackUi, 0);
+    })();
+
 
     function updateStepper(step) {
         document.querySelectorAll('.step-pill').forEach(b => {
@@ -279,81 +357,4 @@
     function updateReturnPresets() {
         const a = parseFloat((document.getElementById('returnPre') || {}).value), b = parseFloat((document.getElementById('returnPost') || {}).value);
         document.querySelectorAll('#retPresets button').forEach(x => x.classList.toggle('active', parseFloat(x.dataset.pre) === a && parseFloat(x.dataset.post) === b));
-    }
-    function applyReturnPreset(pre, post) {
-        [['returnPre', pre], ['returnPost', post]].forEach(x => { const e = document.getElementById(x[0]); if (e) { e.value = x[1]; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); } });
-        updateReturnPresets();
-    }
-    document.addEventListener('input', e => { if (e.target && /^return(Pre|Post)$/.test(e.target.id)) updateReturnPresets(); });
-    document.addEventListener('DOMContentLoaded', () => setTimeout(updateReturnPresets, 0));
-    function markAllTouched() {
-        document.querySelectorAll('input, select').forEach(e => { e.dataset.touched = '1'; });
-        refreshCollapsibleSummaries(); updateReturnPresets();
-    }
-    function initCollapsibles() {
-        document.querySelectorAll('.asset-row').forEach(card => {
-            const h = card.firstElementChild;
-            if (!h || h.tagName !== 'H4' || card.classList.contains('collapsible')) return;
-            card.classList.add('collapsible');
-            h.innerHTML = '<span class="ch-title">' + h.innerHTML + '</span><span class="ch-sum"></span><span class="ch-chev" aria-hidden="true">›</span>';
-            h.setAttribute('role', 'button');
-            h.tabIndex = 0;
-            const hlp = ACCT_HELP.find(x => x[0].test(card.querySelector('.ch-title').textContent));
-            if (hlp && !card.querySelector(':scope > .acct-help')) { const dv = document.createElement('div'); dv.className = 'acct-help'; dv.textContent = hlp[1]; h.insertAdjacentElement('afterend', dv); }
-            const toggle = () => setCardCollapsed(card, !cardIsCollapsed(card));
-            h.addEventListener('click', toggle);
-            h.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
-            setCardCollapsed(card, true);
-        });
-        // Only the spending card stays open; every account card starts collapsed.
-        ['spendAmount'].forEach(id => {
-            const el = document.getElementById(id);
-            const c = el && el.closest('.asset-row.collapsible');
-            if (c) setCardCollapsed(c, false);
-        });
-        const touch = e => { if (e.target && e.target.dataset) e.target.dataset.touched = '1'; };
-        document.addEventListener('input', touch, true); document.addEventListener('change', touch, true);
-        document.addEventListener('input', e => {
-            const c = e.target.closest && e.target.closest('.asset-row.collapsible');
-            if (c) refreshCardSummary(c);
-        });
-    }
-
-    // ---- Results view -----------------------------------------------------
-    let scheduleView = null;
-    function setScheduleView(v) {
-        scheduleView = v;
-        const cards = document.getElementById('yearCards'), tbl = document.getElementById('tableView');
-        if (!cards || !tbl) return;
-        if (v === 'table') { cards.setAttribute('hidden', ''); tbl.removeAttribute('hidden'); }
-        else { tbl.setAttribute('hidden', ''); cards.removeAttribute('hidden'); }
-        const a = document.getElementById('segCards'), b = document.getElementById('segTable');
-        if (a) a.classList.toggle('active', v !== 'table');
-        if (b) b.classList.toggle('active', v === 'table');
-    }
-
-    // Tap a bar in the withdrawal chart: show the year cards, open that year and scroll to it.
-    function goToYear(age) {
-        if (scheduleView === 'table') setScheduleView('cards');
-        const el = document.getElementById('yp-' + age);
-        if (!el) return;
-        el.open = true;
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        el.classList.add('yp-flash'); setTimeout(() => el.classList.remove('yp-flash'), 1600);
-    }
-
-    // Big status mark beside the headline: green tick (money lasts), red X (runs out), amber ! (some risk).
-    function heroIcon(level) {
-        if (level === 'all') return '';
-        const c = level === 'ok' ? '#15803d' : level === 'short' ? '#b91c1c' : '#b45309';
-        const d = level === 'ok' ? 'M13 24.5l7 7 15-16' : level === 'short' ? 'M15 15l18 18M33 15L15 33' : 'M24 13v14M24 34v2';
-        const lab = level === 'ok' ? 'Money lasts' : level === 'short' ? 'Money runs out' : 'Some risk';
-        return '<svg class="hero-ico" viewBox="0 0 48 48" role="img" aria-label="' + lab + '"><circle cx="24" cy="24" r="23" fill="' + c + '"/><path d="' + d + '" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    }
-
-    function fmtCompact(n) {
-        const a = Math.abs(n), sign = n < 0 ? '-' : '';
-        if (a >= 1e6) return sign + '$' + (a / 1e6).toFixed(2).replace(/\.?0+$/, '') + 'M';
-        if (a >= 1e4) return sign + '$' + Math.round(a / 1e3) + 'k';
-        return sign + '$' + Math.round(a).toLocaleString();
     }

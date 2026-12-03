@@ -1,4 +1,49 @@
-[index.html lines 4591-4928; generated piece, edit index.html itself]
+[index.html lines 4563-4893; generated piece, edit index.html itself]
+        const tfsaLimitAtAge = (age) => (inflOn ? Math.round(TFSA_ANNUAL_LIMIT * idxAtAge(age) / 500) * 500 : TFSA_ANNUAL_LIMIT) * tfsaPersons;
+        let tfsaRoom = Math.max(0, p.tfsaRoomNow || 0), lastTfsaDraw = 0;
+        let gisPrevInc = null; // last year's income without OAS (GIS test)
+        let lastStandardTaxable = 0, lastOasGross = 0; // final-year income, used to stack the tax-at-death on top
+        let scheduleRows = [];
+        let lastYearLossSim = false;   // lower-spending rule: was last year's market return below zero?
+        const yearReturns = [];   // the market return drawn for each year of this run (used by the Monte Carlo run summary)
+
+        for (let yr = 0; yr < Math.min(50, retDuration); yr++) {
+            let currentAgeSim = p.targetAge + yr;
+            const idxY = idxAtAge(currentAgeSim);                 // price level vs today
+            const infY = infRateAtAge(currentAgeSim);             // this year's inflation
+            const taxRules = scaleTaxRules(taxRulesBase, idxY);   // brackets/credits indexed to this year
+            const needBaseY = ((p.hhSurv && yr >= p.hhSurv.yr) ? p.hhSurv.need : annualNetNeed) * idxY;
+            // Lean year = the year after a losing year. Life events ticked "Skip it if that year is a lean year" are dropped first;
+            // the money they free counts toward the spending cut, so everyday spending is cut only by what is still missing.
+            const leanYearY = lastYearLossSim && leanFrac(p) > 0;   // only when the lower-spending option is on (single-person plans)
+            const leanSkipEv = leanYearY ? evMine(p, p.events).filter(e => e && e.skipLean && e.age === currentAgeSim && e.amount > 0)
+                .concat(evMine(p, p.recurringEvents).filter(re => re && re.skipLean && re.amount > 0 && re.startAge > 0 && currentAgeSim >= re.startAge && currentAgeSim <= re.endAge)) : [];
+            const leanSkippedY = leanSkipEv.reduce((t, e) => t + e.amount * idxY, 0);
+            const leanCutAmtY = leanYearY ? Math.max(0, needBaseY * leanFrac(p) - leanSkippedY) : 0;
+            const leanCutY = needBaseY > 0 ? leanCutAmtY / needBaseY : 0;
+            const annualNetNeedY = Math.max(0, needBaseY - leanCutAmtY + hsCostDelta(p, currentAgeSim, idxY));          // spending target in this year's dollars
+            let spouseAgeSim = p.calcMode === 'couple' ? (p.spouseAge + (currentAgeSim - p.currentAge)) : null;
+            let rlifTransferThisYear = 0;
+            let ul = { bB: 0, oB: 0, fB: 0, fO: 0, elig: 1 };
+            if (p.hhSurv && yr === p.hhSurv.yr) {   // household mode: the first spouse has died; their savings roll over to this person tax-free
+                const sv = p.hhSurv, f = idxY / (sv.idx || 1);
+                simRrsp += sv.rrsp * f; simRlifUnlocked += sv.rlif * f; simLira += sv.lira * f; simFedDc += sv.pool * f;
+                simNonReg += sv.non * f; nonRegACB += sv.acb * f; simFtq += sv.ftq * f; simTfsa += sv.tfsa * f;
+            }
+            const tfsaLimitY = tfsaLimitAtAge(currentAgeSim);
+            tfsaRoom += tfsaLimitY + lastTfsaDraw;
+            // Sale of the family home (principal residence: no tax). The net money is added to the TFSA (up to its room) and/or the non-registered account.
+            let hsNet = 0, hsTfsa = 0, hsNon = 0;
+            if (hsActive(p) && Math.round(currentAgeSim) === hsAgeEff(p)) {
+                hsNet = hsNetProceeds(p, idxY);
+                if (hsNet > 0) {
+                    hsTfsa = (p.homeSaleDest === 'nonreg') ? 0 : Math.min(hsNet, Math.max(0, tfsaRoom));
+                    hsNon = hsNet - hsTfsa;
+                    simTfsa += hsTfsa; tfsaRoom -= hsTfsa;
+                    simNonReg += hsNon; nonRegACB += hsNon;
+                }
+            }
+            const opn = { rrsp: simRrsp, rlif: simRlifUnlocked, lira: simLira, bell: simFedDc, non: simNonReg, ftq: simFtq, tfsa: simTfsa };
 
             // RREGOP only pays out once the spouse has actually reached her
             // own retirement age, and the ~15% QPP-coordination cut only
@@ -285,55 +330,3 @@
             // dividends, distributions), taxed whether or not anything is withdrawn.
             const nonRegYieldIncome = nonRegBalanceAtStartOfYear * ((p.nonRegYieldPct ?? 2) / 100);
             let standardTaxable = rrspDraw + rlifUnlockedDraw + liraDraw + taxableNonRegGenerated + ftqDraw + totalPublicPens + nonRegYieldIncome;
-
-            // Pension income amount eligibility: RREGOP/RPP annuities qualify at
-            // any age; LIF and RRIF-type payments (incl. the
-            // RLIF-unlocked pool) only qualify once 65+. RRIF withdrawals (including the unlocked-via-RLIF pool,
-            // which is now a regular RRIF for tax purposes) only qualify once
-            // you're 65+ — one real trade-off of unlocking before 65.
-            let pensionEligibleIncome = annualRregop + (currentAgeSim >= 65 ? (liraDraw + rrspDraw + rlifUnlockedDraw) : 0);
-            let personCount = p.calcMode === 'couple' ? 2 : 1;
-            // Tax + OAS clawback for a given household taxable income.
-            // - Clawback is tested on each person's NET income (before the
-            //   repayment deduction), then the repayment is DEDUCTED from
-            //   taxable income (CRA line 23500 / Revenu Québec line 246).
-            // - Couple mode: income is split 50/50 between two taxpayers
-            //   (pension income splitting), each taxed on their own half
-            //   with their own age and credits; Quebec's senior credits
-            //   are tested against combined family income.
-            const splitAdj = (p.hhTaxAdj && p.hhTaxAdj[yr]) || 0;   // household pension income splitting: income moved to (+) or from (-) this person
-            const taxAndClawback = (stdTaxableRaw) => {
-                const stdTaxable = stdTaxableRaw + splitAdj;
-                const perPersonOas = oasIncGross / personCount;
-                const clawbackPerPerson = Math.max(0, Math.min(perPersonOas, (stdTaxable / personCount - taxRules.oasClawbackThreshold) * taxRules.oasClawbackRate));
-                const clawback = clawbackPerPerson * personCount;
-                const taxableAfter = Math.max(0, stdTaxable - clawback);
-                let tax;
-                if (personCount === 2) {
-                    const half = taxableAfter / 2, peHalf = pensionEligibleIncome / 2;
-                    const t1 = calculateTax(half, currentAgeSim, peHalf, taxRules, { alone: false, familyIncome: taxableAfter, famShare: 0.5 });
-                    const t2 = calculateTax(half, spouseAgeSim !== null ? spouseAgeSim : currentAgeSim, peHalf, taxRules, { alone: false, familyIncome: taxableAfter, famShare: 0.5 });
-                    tax = { fedTax: t1.fedTax + t2.fedTax, qcTax: t1.qcTax + t2.qcTax, totalTax: t1.totalTax + t2.totalTax };
-                } else {
-                    tax = calculateTax(taxableAfter, currentAgeSim, Math.max(0, pensionEligibleIncome + splitAdj), taxRules, { alone: p.livesAlone !== 'no' });
-                }
-                return { tax, clawback };
-            };
-            let tcResult = taxAndClawback(standardTaxable);
-            let taxResult = tcResult.tax;
-            let taxPaid = taxResult.totalTax;
-            let yearClawback = tcResult.clawback;
-            let oasIncNet = oasIncGross - yearClawback;
-
-            // combinedTargetThisYear = regular living expenses + any lump-sum
-            // event cost. Comparing against this (not just annualNetNeed)
-            // matters once an event is present — otherwise the cash drawn to
-            // fund a wedding or health crisis would look like unwanted
-            // "surplus" and get redirected back into the TFSA below instead
-            // of actually being spent on the event.
-            let combinedTargetThisYear = annualNetNeedY + eventTotalThisYear;
-
-            // Cash actually in the household's hands differs from standardTaxable
-            // only for the non-reg draw: the FULL nonRegDraw is real cash received
-            // (principal + gain), even though only the gain portion was taxable.
-            let totalCashReceived = rrspDraw + rlifUnlockedDraw + liraDraw + nonRegDraw + ftqDraw + totalPublicPens + gisIncY;

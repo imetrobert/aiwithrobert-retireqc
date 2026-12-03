@@ -1,4 +1,23 @@
-[index.html lines 3797-4192; generated piece, edit index.html itself]
+[index.html lines 3795-4174; generated piece, edit index.html itself]
+    function cloudOn() { try { return cloudAvailable() && localStorage.getItem(CLOUD_KEY) === '1'; } catch (e) { return false; } }
+    function saveScenario() { saveWithChoice(saveScenarioNow); }
+    function saveScenarioNow() {
+        saveProfileAndResultsNow();
+        if (!cloudOn()) return;
+        const cur = getAllProfiles()[justSavedId];
+        if (!cur) return;
+        window.awrSyncPlan(cur).then(function (r) {
+            if (r === 'ok') showSaveBadge('Saved on this device and in the cloud');
+            else if (r === 'fail') showSaveBadge('Saved on this device. Could not reach the cloud, try Sync to cloud later');
+            /* locked: the passphrase panel opened; the device copy is already saved */
+            updateCloudNote();
+        });
+    }
+    function updateCloudNote() {
+        const n = document.getElementById('cloudSaveNote'); if (!n) return;
+        n.textContent = cloudAvailable() ? (cloudOn() ? 'Cloud copy is on: each save also updates your cloud copy.' : 'Saved on this device only. You can turn on a cloud copy from Load scenario in the menu.') : '';
+    }
+    // Every saved scenario goes to the cloud when the copy is turned on.
     function syncAllToCloud() {
         const all = getAllProfiles(), ids = Object.keys(all).filter(k => all[k].savedExplicitly);
         ids.reduce((p, k) => p.then(r => (r === 'locked' || r === 'fail') ? r : window.awrSyncPlan(all[k])), Promise.resolve('ok')).then(function (r) {
@@ -360,38 +379,3 @@
         for (let i = 0; i < years; i++) total = (total + annualContrib) * (1 + rate);
         return total;
     }
-
-    function pensionAmt(monthlyAmt, startAge, ageNow) {
-        if (ageNow < startAge) return 0;
-        let base = monthlyAmt * 12;
-        // QPP can start between 60 and 70: -0.6%/month before 65, +0.7%/month after.
-        let diffMonths = (Math.max(60, Math.min(70, startAge)) - 65) * 12;
-        let mult = 1;
-        if (startAge < 65) mult = 1 + diffMonths * 0.006;
-        else if (startAge > 65) mult = 1 + diffMonths * 0.007;
-        return base * mult;
-    }
-
-    function oasAmt(monthlyAmt, startAge, ageNow) {
-        if (ageNow < startAge) return 0;
-        let base = monthlyAmt * 12;
-        // OAS can be deferred to 70 at most (36% max increase, 0.6%/month).
-        let diffMonths = (Math.min(70, startAge) - 65) * 12;
-        let mult = 1;
-        if (startAge > 65) mult = 1 + diffMonths * 0.006;
-        // Permanent 10% increase to OAS pension at age 75 and over (since July 2022).
-        if (ageNow >= 75) mult *= 1.10;
-        return base * mult;
-    }
-
-    // ============================================================
-    // INFLATION: spending is entered in TODAY'S dollars and grows with
-    // inflation each year so purchasing power stays constant. Modes:
-    //   none   = today's dollars, no inflation (legacy behaviour)
-    //   boc    = long-run rate (Bank of Canada 2% target; also the CPP and
-    //            QPP actuaries' ultimate assumption) every year
-    //   path   = near-term CPI path from the government actuaries (e.g.
-    //            2.1% next year) then the long-run rate
-    //   custom = your own fixed %
-    // Rates live in the Tax & Benefit Rules (inflationLongRunRate,
-    // inflationNearTermPath) so the AI update prompt can refresh them.
