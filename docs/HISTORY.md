@@ -41,3 +41,4 @@ Added on all three planners (feature-notes 20 to 25): yearly tax-rules draft wor
 - 2026-12-03: new .github/workflows/red-log.yml: when any workflow here fails, the shared robot in aiwithrobert-root writes its error lines to docs/LAST-RED-RUN.md (free Claude reads that instead of Robert copying logs). Change files may use REPLACE ALL IN (same text in many files). The robot now runs check_planner.py and every scripts/test_*.py (with Playwright) before keeping a change; the wording recipe uses REPLACE ALL IN.
 - 2026-12-03: recipe "A number in the results looks wrong (calculation bug)" added.
 - 2026-12-04: test_one_tap.py clicks the button directly (a pointer click could miss while the page moved, making the change-file robot refuse good changes now and then).
+- 2026-12-04: change-file robot test run after its check was made stricter (no site change).
