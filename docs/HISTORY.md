@@ -42,3 +42,4 @@ Added on all three planners (feature-notes 20 to 25): yearly tax-rules draft wor
 - 2026-12-03: recipe "A number in the results looks wrong (calculation bug)" added.
 - 2026-12-04: test_one_tap.py clicks the button directly (a pointer click could miss while the page moved, making the change-file robot refuse good changes now and then).
 - 2026-12-04: change-file robot test run after its check was made stricter (no site change).
+- 2026-12-04: QPP can now start at any age from 60 to 72 (Retraite Québec rule since 2024: +0.7%/month after 65, 58.8% at 72, no further increase after 72). Changed: pensionAmt cap, the two QPP start-age inputs (max 72), the Auto optimizer search (QPP 60-72), labels and French. CPP in the Ontario planner stays 60-70. New test scripts/test_qpp_age.py (Checks and the change-file robot).
