@@ -1,4 +1,4 @@
-[index.html lines 8932-9053; generated piece: copy FIND text from here; the change file names index.html]
+[index.html lines 8934-9055; generated piece: copy FIND text from here; the change file names index.html]
         "Recommend an optimized split": "Recommander un partage optimisé",
         "Add at least one expense with an amount first.": "Ajoutez d’abord au moins une dépense avec un montant.",
         "Fill in your spouse's details first (tap their name at the top of the page), then come back for a recommendation.": "Remplissez d’abord les données de votre conjoint(e) (touchez son nom en haut de la page), puis revenez pour une recommandation.",

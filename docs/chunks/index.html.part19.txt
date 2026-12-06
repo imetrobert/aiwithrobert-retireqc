@@ -1,4 +1,4 @@
-[index.html lines 6088-6377; generated piece: copy FIND text from here; the change file names index.html]
+[index.html lines 6090-6379; generated piece: copy FIND text from here; the change file names index.html]
     function applyReturnPreset(pre, post) {
         [['returnPre', pre], ['returnPost', post]].forEach(x => { const e = document.getElementById(x[0]); if (e) { e.value = x[1]; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); } });
         updateReturnPresets();
