@@ -1,0 +1,21 @@
+[index.html lines 9400-9419; generated piece: copy FIND text from here; the change file names index.html]
+  function sync(){
+    var m=document.getElementById('optimizerMode'); if(!m) return;
+    var auto=m.value==='auto';
+    ['qppStartAge','oasStartAge'].forEach(function(id){
+      var i=document.getElementById(id); if(!i) return;
+      i.disabled=auto;
+      var l=document.querySelector('label[for="'+id+'"]'); if(l) l.classList.toggle('age-off',auto);
+    });
+    if(typeof refreshCollapsibleSummaries==='function'){try{refreshCollapsibleSummaries();}catch(e){}}
+  }
+  window.syncStartAgeFields=sync;
+  var m=document.getElementById('optimizerMode');
+  if(m) m.addEventListener('change',sync);
+  sync();
+})();
+</script>
+<script src="statements.js" defer></script>
+<script src="account.js" defer></script>
+</body>
+</html>

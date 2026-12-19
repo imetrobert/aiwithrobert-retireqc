@@ -1,4 +1,16 @@
-[index.html lines 4899-5229; generated piece: copy FIND text from here; the change file names index.html]
+[index.html lines 4951-5282; generated piece: copy FIND text from here; the change file names index.html]
+            const whtNow = () => calcWithholdingTax(Math.max(0, rrspDraw - forcedRrsp), taxRules)
+                + calcWithholdingTax(Math.max(0, rlifUnlockedDraw - (!rlifTransferThisYear ? forcedRlifUnlocked : 0)), taxRules)
+                + calcWithholdingTax(Math.max(0, liraDraw - (whtLifMinApplies ? forcedLira : 0)), taxRules)
+                + calcWithholdingTax(ftqDraw, taxRules);
+            const whtParts = () => ({
+                whtRrsp: calcWithholdingTax(Math.max(0, rrspDraw - forcedRrsp), taxRules),
+                whtRlif: calcWithholdingTax(Math.max(0, rlifUnlockedDraw - (!rlifTransferThisYear ? forcedRlifUnlocked : 0)), taxRules),
+                whtLira: calcWithholdingTax(Math.max(0, liraDraw - (whtLifMinApplies ? forcedLira : 0)), taxRules),
+                whtFtq: calcWithholdingTax(ftqDraw, taxRules)
+            });
+            let withholdingTax = whtNow();
+            let whtP = whtParts();
 
             // standardTaxable is for the TAX calculation only (correctly using
             // just the taxable gain portion of the non-reg draw, not the full
@@ -13,7 +25,9 @@
             // RLIF-unlocked pool) only qualify once 65+. RRIF withdrawals (including the unlocked-via-RLIF pool,
             // which is now a regular RRIF for tax purposes) only qualify once
             // you're 65+ — one real trade-off of unlocking before 65.
-            let pensionEligibleIncome = annualRregop + (currentAgeSim >= 65 ? (liraDraw + rrspDraw + rlifUnlockedDraw) : 0);
+            // The RRSP / RRIF withdrawal is taken from the RRIF part first; only that part is pension income (direct RRSP money never is).
+            const pensionElig = () => annualRregop + (currentAgeSim >= 65 ? (liraDraw + rlifUnlockedDraw + Math.min(simRrifPart, rrspDraw)) : 0);
+            let pensionEligibleIncome = pensionElig();
             let personCount = p.calcMode === 'couple' ? 2 : 1;
             // Tax + OAS clawback for a given household taxable income.
             // - Clawback is tested on each person's NET income (before the
@@ -161,7 +175,7 @@
                     const xU = Math.min(g - xR, aU); rlifUnlockedDraw += xU;
                     const xL = g - xR - xU; liraDraw += xL;
                     refillR += xR; refillU += xU; refillL += xL;
-                    pensionEligibleIncome = annualRregop + (currentAgeSim >= 65 ? (liraDraw + rrspDraw + rlifUnlockedDraw) : 0);
+                    pensionEligibleIncome = pensionElig();
                     const r = evalG(g);
                     standardTaxable = r.std;
                     tcResult = r.tc; taxResult = tcResult.tax; taxPaid = taxResult.totalTax;
@@ -215,7 +229,9 @@
                 depletionAge = currentAgeSim;
             }
 
+            const rrifDrawY = Math.min(simRrifPart, rrspDraw);   // the RRIF part is drawn first
             simRrsp = growWithPeriodicWithdrawals(simRrsp, rrspDraw, yearRate, periodsPerYear);
+            simRrifPart = Math.min(simRrsp, growWithPeriodicWithdrawals(simRrifPart, rrifDrawY, yearRate, periodsPerYear));
             simRlifUnlocked = growWithPeriodicWithdrawals(simRlifUnlocked, rlifUnlockedDraw, yearRate, periodsPerYear);
             // Take the year's LIF draw from the unrestricted money first and only as much
             // from the federal DC pool as it has to give (its own minimum at least), never more
@@ -262,6 +278,7 @@
                 age: currentAgeSim, rate: yearRate, homeSaleNet: hsNet, homeSaleTfsa: hsTfsa, homeSaleNon: hsNon,
                 rrspDraw, simRrsp, liraDraw, simLira, nonRegDraw, simNonReg,
                 ftqDraw, simFtq, tfsaDraw, simTfsa,
+                rrifConvThisYear, rrifDraw: rrifDrawY, simRrifPart, rrifMin: forcedRrsp,
                 rlifTransferThisYear, rlifUnlockedDraw, simRlifUnlocked, oRrsp: opn.rrsp, oRlif: opn.rlif, oLira: opn.lira, oBell: opn.bell, oNon: opn.non, oFtq: opn.ftq, oTfsa: opn.tfsa, ulBellBefore: ul.bB, ulOtherBefore: ul.oB, ulFromBell: ul.fB, ulFromOther: ul.fO, ulOtherElig: ul.elig,
                 qppInc, oasIncGross, oasIncNet, pensionInc: annualRregop, otherInc: otherIncY, gisInc: gisIncY, fedDcDraw, simFedDcBal: simFedDc, clawback: yearClawback,
                 taxPaid, withholdingTax, whtRrsp: whtP.whtRrsp, whtRlif: whtP.whtRlif, whtLira: whtP.whtLira, whtFtq: whtP.whtFtq, actualNetTakeHome, reinvested, nonRegYieldIncome, targetSpend: annualNetNeedY, leanCut: leanCutY, leanSaved: leanCutAmtY, leanSkipped: leanSkipEv.map(e => ({ name: e.name || 'Unnamed event', amount: e.amount * idxY })), leanSkippedTotal: leanSkippedY, inflationIndex: idxY, extraRegWithdrawal: extraRegThisYear, tfsaContribution: reinvestToTfsa, tfsaSkippedLossYear: !!(tfsaSkipThisYear && tfsaRoom > 1 && p.tfsaMaxMode && p.tfsaMaxMode !== 'off'), tfsaAnnualLimit: tfsaLimitY, tfsaRoomLeft: tfsaRoom, nonRegGainFraction: nonRegGainFrac, nonRegCostBase: nonRegACB,
@@ -312,21 +329,5 @@
             afterTaxEstate: endPortfolio - estTax
         };
 
-        return { yearReturns, taxAtDeath: estate, totalTaxesPaidToday, depletionAge, totalTaxesPaid, totalClawback, totalWithholdingTax, finalPortfolio: endPortfolio, endState: { rrsp: simRrsp, rlif: simRlifUnlocked, lira: simLira, pool: simFedDc, non: simNonReg, acb: nonRegACB, ftq: simFtq, tfsa: simTfsa, idx: idxEnd, age: estAge }, scheduleRows, rlifTransferDone, rlifTransferAge, rlifTransferAmount, eventLog, accum: { yearsToRet, preRate } };
+        return { yearReturns, taxAtDeath: estate, totalTaxesPaidToday, depletionAge, totalTaxesPaid, totalClawback, totalWithholdingTax, finalPortfolio: endPortfolio, endState: { rrsp: simRrsp, rrif: simRrifPart, rlif: simRlifUnlocked, lira: simLira, pool: simFedDc, non: simNonReg, acb: nonRegACB, ftq: simFtq, tfsa: simTfsa, idx: idxEnd, age: estAge }, scheduleRows, rlifTransferDone, rlifTransferAge, rlifTransferAmount, eventLog, accum: { yearsToRet, preRate } };
     }
-
-    // ---- Monte Carlo run summary: says what kind of market THIS run drew, so the headline numbers have context ----
-    function mcRunBannerHtml(p, run, mc, finals) {
-        if (!run || !mc || !run.yearReturns || p.hhRole || !finals || !finals.length) return '';
-        const yrs = run.yearReturns.filter(y => y.age <= p.lifeExpectancy);
-        if (!yrs.length) return '';
-        const pc = v => (v < 0 ? '−' : '+') + Math.abs(v * 100).toFixed(1) + '%';
-        const mean = a => a.reduce((t, y) => t + y.r, 0) / a.length;
-        let worst = yrs[0], best = yrs[0];
-        yrs.forEach(y => { if (y.r < worst.r) worst = y; if (y.r > best.r) best = y; });
-        const firstN = yrs.slice(0, 5), firstAvg = mean(firstN), assumed = p.mcAvgReturn / 100;
-        const rank = Math.round(100 * finals.filter(f => f < run.finalPortfolio).length / finals.length);
-        const kind = rank < 25 ? 'rough' : (rank > 75 ? 'lucky' : 'typical');
-        const verdict = { rough: 'a rougher-than-typical market', typical: 'a typical market', lucky: 'a luckier-than-typical market' }[kind];
-        const startNote = firstAvg < assumed - 0.03 ? 'A weak start hurts most: you are drawing money while prices are down.'
-            : (firstAvg > assumed + 0.03 ? 'A strong start helps most: early gains keep compounding for decades.' : '');

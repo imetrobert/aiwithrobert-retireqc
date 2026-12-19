@@ -1,4 +1,4 @@
-[index.html lines 4572-4898; generated piece: copy FIND text from here; the change file names index.html]
+[index.html lines 4615-4950; generated piece: copy FIND text from here; the change file names index.html]
         const tfsaLimitAtAge = (age) => (inflOn ? Math.round(TFSA_ANNUAL_LIMIT * idxAtAge(age) / 500) * 500 : TFSA_ANNUAL_LIMIT) * tfsaPersons;
         let tfsaRoom = Math.max(0, p.tfsaRoomNow || 0), lastTfsaDraw = 0;
         let gisPrevInc = null; // last year's income without OAS (GIS test)
@@ -29,6 +29,22 @@
                 const sv = p.hhSurv, f = idxY / (sv.idx || 1);
                 simRrsp += sv.rrsp * f; simRlifUnlocked += sv.rlif * f; simLira += sv.lira * f; simFedDc += sv.pool * f;
                 simNonReg += sv.non * f; nonRegACB += sv.acb * f; simFtq += sv.ftq * f; simTfsa += sv.tfsa * f;
+                simRrifPart += (sv.rrif || 0) * f;
+                if (rrifFullDone) simRrifPart = simRrsp;   // this person already has a RRIF, so what rolls over joins it
+            }
+            // Turn RRSP money into a RRIF (a tax-free switch, not income). The earliest is the chosen age; whatever is
+            // left becomes a RRIF in the year you turn 71 (the legal deadline). A RRIF owes no minimum in the year it is
+            // set up, so converted money starts its minimum the next year. Someone already past 71 has a RRIF all along.
+            let rrifConvThisYear = 0;
+            if (!rrifFullDone) {
+                const convAge = Math.min(71, Math.max(55, p.rrifConvAge || 71));
+                const partial = (p.rrifConvAmt || 0) > 0 && convAge < 71;
+                if (currentAgeSim > 71) { simRrifPart = simRrsp; rrifFirstDone = rrifFullDone = true; }
+                else if (currentAgeSim >= 71) { rrifConvThisYear = Math.max(0, simRrsp - simRrifPart); simRrifPart = simRrsp; rrifFirstDone = rrifFullDone = true; }
+                else if (!rrifFirstDone && currentAgeSim >= convAge) {
+                    rrifConvThisYear = partial ? Math.min(Math.max(0, simRrsp - simRrifPart), p.rrifConvAmt * idxY) : Math.max(0, simRrsp - simRrifPart);
+                    simRrifPart += rrifConvThisYear; rrifFirstDone = true; if (!partial) rrifFullDone = true;
+                }
             }
             const tfsaLimitY = tfsaLimitAtAge(currentAgeSim);
             tfsaRoom += tfsaLimitY + lastTfsaDraw;
@@ -209,8 +225,12 @@
             const lifJurisdiction = (p.liraJurisdiction === 'quebec') ? 'quebec' : 'federal';
             const lifOpen = currentAgeSim >= LIF_OPEN_AGE[lifJurisdiction];
             // CRA bases the RRIF/LIF minimum on the age on January 1; currentAgeSim is the age reached this year.
-            const minAgeJan1 = currentAgeSim - 1;
-            let forcedRrsp = simRrsp * rrifMinFactor(minAgeJan1, taxRules);
+            const minAgeOwn = currentAgeSim - 1;
+            // Optional: base the minimum on the younger spouse's age (a lower minimum). Needs a spouse's age.
+            const otherAgeSim = (p.calcMode === 'couple' && spouseAgeSim !== null) ? spouseAgeSim : (p.hhOtherAge > 0 ? p.hhOtherAge + (currentAgeSim - p.currentAge) : null);
+            const minAgeJan1 = (p.rrifSpouseAge === 'on' && otherAgeSim !== null) ? Math.min(minAgeOwn, otherAgeSim - 1) : minAgeOwn;
+            // Only the part that is already a RRIF has a minimum (none in the year it was set up).
+            let forcedRrsp = Math.max(0, simRrifPart - rrifConvThisYear) * rrifMinFactor(minAgeJan1, taxRules);
             // Money unlocked this year sits in a new account that held nothing on January 1, so it owes no
             // minimum this year; the LIF's minimum stays based on its January 1 balance (before the transfer).
             let forcedRlifUnlocked = Math.max(0, simRlifUnlocked - rlifTransferThisYear) * rrifMinFactor(minAgeJan1, taxRules);
@@ -312,17 +332,6 @@
             // the draw is withheld on its gross amount. What differs by
             // jurisdiction is the LIF MAXIMUM (Quebec uncapped from 55,
             // federal capped per OSFI), not the withholding rule.
-            const whtMinApplies = currentAgeSim >= 71;
+            // The minimum is exempt wherever it exists: forcedRrsp is only the converted (RRIF) part, so a plain RRSP
+            // is withheld on every dollar, and a RRIF only above its minimum.
             const whtLifMinApplies = lifOpen;
-            const whtNow = () => calcWithholdingTax(Math.max(0, rrspDraw - (whtMinApplies ? forcedRrsp : 0)), taxRules)
-                + calcWithholdingTax(Math.max(0, rlifUnlockedDraw - ((whtMinApplies && !rlifTransferThisYear) ? forcedRlifUnlocked : 0)), taxRules)
-                + calcWithholdingTax(Math.max(0, liraDraw - (whtLifMinApplies ? forcedLira : 0)), taxRules)
-                + calcWithholdingTax(ftqDraw, taxRules);
-            const whtParts = () => ({
-                whtRrsp: calcWithholdingTax(Math.max(0, rrspDraw - (whtMinApplies ? forcedRrsp : 0)), taxRules),
-                whtRlif: calcWithholdingTax(Math.max(0, rlifUnlockedDraw - ((whtMinApplies && !rlifTransferThisYear) ? forcedRlifUnlocked : 0)), taxRules),
-                whtLira: calcWithholdingTax(Math.max(0, liraDraw - (whtLifMinApplies ? forcedLira : 0)), taxRules),
-                whtFtq: calcWithholdingTax(ftqDraw, taxRules)
-            });
-            let withholdingTax = whtNow();
-            let whtP = whtParts();

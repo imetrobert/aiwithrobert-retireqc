@@ -1,4 +1,10 @@
-[index.html lines 4184-4571; generated piece: copy FIND text from here; the change file names index.html]
+[index.html lines 4216-4614; generated piece: copy FIND text from here; the change file names index.html]
+
+    function growAsset(initial, annualContrib, years, rate) {
+        let total = initial;
+        for (let i = 0; i < years; i++) total = (total + annualContrib) * (1 + rate);
+        return total;
+    }
 
     function pensionAmt(monthlyAmt, startAge, ageNow) {
         if (ageNow < startAge) return 0;
@@ -66,7 +72,7 @@
         r.qcBrackets = sb(rules.qcBrackets);
         return r;
     }
-    const MONEY_FIELDS = ['splitAdj', 'rrspDraw', 'simRrsp', 'liraDraw', 'simLira', 'homeSaleNet', 'homeSaleTfsa', 'homeSaleNon', 'nonRegDraw', 'simNonReg', 'ftqDraw', 'simFtq', 'tfsaDraw', 'simTfsa',
+    const MONEY_FIELDS = ['splitAdj', 'rrspDraw', 'simRrsp', 'rrifConvThisYear', 'rrifDraw', 'simRrifPart', 'rrifMin', 'liraDraw', 'simLira', 'homeSaleNet', 'homeSaleTfsa', 'homeSaleNon', 'nonRegDraw', 'simNonReg', 'ftqDraw', 'simFtq', 'tfsaDraw', 'simTfsa',
         'rlifTransferThisYear', 'oRrsp', 'oRlif', 'oLira', 'oBell', 'oNon', 'oFtq', 'oTfsa', 'ulBellBefore', 'ulOtherBefore', 'ulFromBell', 'ulFromOther', 'rlifUnlockedDraw', 'simRlifUnlocked', 'qppInc', 'oasIncGross', 'oasIncNet', 'pensionInc', 'otherInc', 'fedDcDraw', 'simFedDcBal', 'clawback', 'taxPaid',
         'withholdingTax', 'whtRrsp', 'whtRlif', 'whtLira', 'whtFtq', 'actualNetTakeHome', 'reinvested', 'nonRegYieldIncome', 'extraRegWithdrawal', 'eventTotalThisYear', 'targetSpend', 'tfsaContribution', 'tfsaAnnualLimit', 'tfsaRoomLeft', 'nonRegCostBase'];
 
@@ -367,6 +373,11 @@
         let simFedDc = fedDcFuture; // the federal DC DC (federal) part of simLira
         let simRlifUnlocked = 0; // receives the tax-free 50% transfer out of a federal LIRA/LIF
         let rlifTransferDone = false, rlifTransferAge = null, rlifTransferAmount = 0;
+        // RRSP vs RRIF. simRrsp is the whole "RRSP / RRIF" balance; simRrifPart is the part of it that is already a RRIF.
+        // Only that part has a yearly minimum, is free of withholding up to the minimum, and counts as pension income from 65.
+        // The rest is a plain RRSP: no minimum, withheld in full, never pension income.
+        let simRrifPart = (p.rrifAlready === 'on') ? simRrsp : 0;
+        let rrifFirstDone = (p.rrifAlready === 'on'), rrifFullDone = (p.rrifAlready === 'on');
 
         let cgRatio = (p.nonRegCapitalGainsPct / 100) * 0.50;
         // Capital gains are TRACKED: the account starts with the unrealized-gain share you

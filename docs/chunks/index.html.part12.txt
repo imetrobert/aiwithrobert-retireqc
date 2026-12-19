@@ -1,4 +1,7 @@
-[index.html lines 3803-4183; generated piece: copy FIND text from here; the change file names index.html]
+[index.html lines 3838-4215; generated piece: copy FIND text from here; the change file names index.html]
+
+    // ---- Cloud copy: optional. Saving always goes to this device first; when the cloud copy is on, every save and rename also updates it.
+    const CLOUD_KEY = 'qcrp_cloud_sync';
     function cloudAvailable() { return !!(window.awrSyncPlan && window.awrCloudReady); }
     function cloudOn() { try { return cloudAvailable() && localStorage.getItem(CLOUD_KEY) === '1'; } catch (e) { return false; } }
     function saveScenario() { saveWithChoice(saveScenarioNow); }
@@ -373,10 +376,4 @@
         if (Math.abs(rPeriod) < 1e-12) return Math.max(0, balance - annualDraw);
         const ending = g * balance - wPeriod * (1 + rPeriod) * (g - 1) / rPeriod;
         return Math.max(0, ending);
-    }
-
-    function growAsset(initial, annualContrib, years, rate) {
-        let total = initial;
-        for (let i = 0; i < years; i++) total = (total + annualContrib) * (1 + rate);
-        return total;
     }
