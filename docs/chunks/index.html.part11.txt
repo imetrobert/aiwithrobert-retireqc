@@ -1,4 +1,43 @@
-[index.html lines 3509-3837; generated piece: copy FIND text from here; the change file names index.html]
+[index.html lines 3493-3801; generated piece: copy FIND text from here; the change file names index.html]
+
+            currentRrsp: parseFloat(document.getElementById('currentRrsp').value) || 0,
+            contribRrsp: parseFloat(document.getElementById('contribRrsp').value) || 0,
+            currentTfsa: parseFloat(document.getElementById('currentTfsa').value) || 0,
+            contribTfsa: parseFloat(document.getElementById('contribTfsa').value) || 0,
+            liraJurisdiction: document.getElementById('liraJurisdiction').value,
+            liraBalance: parseFloat(document.getElementById('liraBalance').value) || 0,
+            contribLira: parseFloat(document.getElementById('contribLira').value) || 0,
+            fedDcBalance: pensionOn('dc') ? (parseFloat(document.getElementById('fedDcBalance').value) || 0) : 0,
+            contribFedDc: pensionOn('dc') ? (parseFloat(document.getElementById('contribFedDc').value) || 0) : 0,
+            lifMaxPct: parseFloat(document.getElementById('lifMaxPct').value) || 0,
+            rlifUnlockEnabled: document.getElementById('rlifUnlockEnabled').checked && (document.getElementById('liraJurisdiction').value === 'federal' || (parseFloat(document.getElementById('fedDcBalance').value) || 0) > 0),
+            rlifUnlockAgeEntered: parseFloat(document.getElementById('rlifUnlockAge').value) || 65,
+            rlifUnlockAge: Math.max(55, parseFloat(document.getElementById('rlifUnlockAge').value) || 65, document.getElementById('alreadyRetired').checked ? (parseFloat(document.getElementById('currentAge').value) || 0) : (parseFloat(document.getElementById('targetAge').value) || 0)),
+            rlifUnlockPct: Math.min(50, Math.max(0, parseFloat(document.getElementById('rlifUnlockPct').value) || 0)),
+            ftqBalance: parseFloat(document.getElementById('ftqBalance').value) || 0,
+            contribFtq: parseFloat(document.getElementById('contribFtq').value) || 0,
+            currentNonReg: parseFloat(document.getElementById('currentNonReg').value) || 0,
+            contribNonReg: parseFloat(document.getElementById('contribNonReg').value) || 0,
+            nonRegCapitalGainsPct: (function () { const v = parseFloat(document.getElementById('nonRegCapitalGainsPct').value); return isNaN(v) ? 70 : v; })(),
+            nonRegYieldPct: (function () { const v = parseFloat(document.getElementById('nonRegYieldPct').value); return isNaN(v) ? 2 : v; })(),
+            taxFundingOrder: document.getElementById('taxFundingOrder').value || 'nonreg',
+            livesAlone: document.getElementById('livesAlone').value || 'yes',
+            tfsaMaxMode: document.getElementById('tfsaMaxMode').value || 'off',
+            tfsaClawbackGuard: document.getElementById('tfsaClawbackGuard').value || 'on',
+            tfsaSkipLossYears: document.getElementById('tfsaSkipLossYears').value || 'off',
+            tfsaRoomNow: parseFloat(document.getElementById('tfsaRoomNow').value) || 0,
+            cgMethod: document.getElementById('cgMethod').value || 'tracked',
+            inflationMode: document.getElementById('inflationMode').value || 'none',
+            inflationPct: parseFloat(document.getElementById('inflationPct').value) || 0,
+            returnBasis: document.getElementById('returnBasis').value || 'nominal',
+            showRealDollars: document.getElementById('showRealDollars').value === 'today',
+            ownPensionAnnual: pensionOn('db') ? numOr('ownPensionAnnual', 0) : 0,
+            ownPensionStartAge: numOr('ownPensionStartAge', 60),
+            ownPensionIndexPct: numOr('ownPensionIndexPct', 50),
+            rregopIndexPct: (function () { const v = parseFloat(document.getElementById('rregopIndexPct').value); return isNaN(v) ? 50 : v; })(),
+            extraRegAmt: parseFloat(document.getElementById('extraRegAmt').value) || 0,
+            extraRegStartAge: parseInt(document.getElementById('extraRegStartAge').value) || 0,
+            extraRegEndAge: parseInt(document.getElementById('extraRegEndAge').value) || 0,
 
             qppMonthlyAmt: numOr('qppMonthlyAmt', 1150),
             oasMonthlyAmt: numOr('oasMonthlyAmt', 762.50),
@@ -269,62 +308,3 @@
 
     // ---- Save choice: when you are already working in a saved scenario, overwrite it or save a new one ----
     const CUR_KEY = 'qcrp_profile_v1';
-    function savedScenarioLabel() {
-        try {
-            const c = JSON.parse(localStorage.getItem(CUR_KEY) || 'null'), s = c && c.id && getAllProfiles()[c.id];
-            if (s && s.savedExplicitly) return s.name || 'this scenario';
-        } catch (e) { /* treated as not working in a saved scenario */ }
-        return null;
-    }
-    window.saveDetach = function (newName) {
-        document.getElementById('profileName').value = newName;
-        const rb = document.getElementById('resultsProfileName'); if (rb) rb.value = newName;
-        try { localStorage.removeItem(CUR_KEY); } catch (e) { /* ignore */ }
-        if (window.awrResetPlan) window.awrResetPlan();
-    };
-    // Inline dialog (window.confirm is unreliable on iPhone). cb(mode, newName): mode is 'overwrite', 'new' or null (cancel).
-    window.askSaveChoice = function (label, cb, defName) {
-        const old = document.getElementById('saveChoice'); if (old) old.remove();
-        const ov = document.createElement('div');
-        ov.id = 'saveChoice';
-        ov.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;';
-        const card = document.createElement('div');
-        card.style.cssText = 'background:#fff;border-radius:16px;padding:18px;max-width:420px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.3);max-height:90vh;overflow:auto;';
-        const mk = (tag, text, css) => { const e = document.createElement(tag); e.textContent = text; if (css) e.style.cssText = css; return e; };
-        const close = mode => { ov.remove(); cb(mode, mode === 'new' ? nameIn.value.trim() || (label + ' (copy)') : null); };
-        card.appendChild(mk('h3', 'Save scenario', 'margin:0 0 8px;'));
-        card.appendChild(mk('p', 'You are working in “' + label + '”. What would you like to do?', 'margin:0 0 12px;'));
-        const b1 = mk('button', 'Overwrite “' + label + '”', 'width:100%;margin:0;'); b1.type = 'button'; b1.className = 'save-btn'; b1.onclick = () => close('overwrite');
-        card.appendChild(b1);
-        card.appendChild(mk('p', 'Replaces the saved copy with what is on screen.', 'margin:4px 0 14px;font-size:13px;color:#64748b;'));
-        card.appendChild(mk('p', 'Name for the new scenario', 'margin:0 0 4px;font-weight:600;'));
-        const nameIn = document.createElement('input'); nameIn.type = 'text'; nameIn.maxLength = 60; nameIn.value = defName || (label + ' (copy)'); nameIn.style.cssText = 'width:100%;box-sizing:border-box;padding:10px;margin-bottom:8px;';
-        card.appendChild(nameIn);
-        const b2 = mk('button', 'Save as a new scenario', 'width:100%;margin:0 0 8px;'); b2.type = 'button'; b2.className = 'save-btn'; b2.onclick = () => close('new');
-        card.appendChild(b2);
-        const b3 = mk('button', 'Cancel', 'width:100%;margin:0;'); b3.type = 'button'; b3.className = 'secondary'; b3.onclick = () => close(null);
-        card.appendChild(b3);
-        ov.appendChild(card); document.body.appendChild(ov);
-    };
-    function saveWithChoice(done) {
-        const lbl = savedScenarioLabel();
-        if (lbl === null) { done(); return; }
-        const typed = (document.getElementById('profileName').value || '').trim();
-        window.askSaveChoice(lbl, (mode, nm) => { if (!mode) return; if (mode === 'new') window.saveDetach(nm); done(); }, typed && typed !== lbl ? typed : '');
-    }
-    function saveProfileAndResults() { saveWithChoice(saveProfileAndResultsNow); }
-    function saveProfileAndResultsNow() {
-        const nameBox = document.getElementById('resultsProfileName');
-        if (nameBox) document.getElementById('profileName').value = nameBox.value.trim();
-        const profile = getProfileData();
-        profile.results = resultsSummary();
-        profile.savedExplicitly = true;
-        profile.explicitSavedMs = Date.now();
-        justSavedId = profile.id;
-        localStorage.setItem('qcrp_profile_v1', JSON.stringify(profile));
-        const all = getAllProfiles();
-        all[profile.id] = profile;
-        putAllProfiles(all);
-        showSaveBadge('Profile & results saved!');
-        updateSaveStatus();
-    }
